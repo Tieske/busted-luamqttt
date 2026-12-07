@@ -93,7 +93,7 @@ end
 -- @local
 function RealBroker:_wait_ready(timeout)
   timeout = timeout or 5
-  local deadline = os.time() + timeout
+  local deadline = copas.gettime() + timeout
   repeat
     local sock = socket.tcp()
     sock:settimeout(0.2)
@@ -103,7 +103,7 @@ function RealBroker:_wait_ready(timeout)
       return
     end
     copas.pause(0.1)
-  until os.time() >= deadline
+  until copas.gettime() >= deadline
   error(("real broker did not become ready on %s:%d within %d seconds")
     :format(self.host, self.port, timeout))
 end
