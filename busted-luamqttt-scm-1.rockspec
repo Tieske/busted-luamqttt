@@ -33,6 +33,10 @@ dependencies = {
   "luamqttt >= 1.0.4",
   "copas >= 4.12.0",
   "busted-copas >= 0.1.0",
+  -- used by real_broker for shelling out (pl.utils.executeex) and creating
+  -- its config directory (pl.dir.makepath); 1.1.1 is when executeex was
+  -- added (makepath is older still)
+  "penlight >= 1.1.1",
 }
 
 build = {

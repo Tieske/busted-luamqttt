@@ -22,6 +22,8 @@
 
 local copas = require "copas"
 local socket = require "socket"
+local pl_utils = require "pl.utils"
+local pl_dir = require "pl.dir"
 
 local str_gsub = string.gsub
 
@@ -32,16 +34,6 @@ RealBroker.__index = RealBroker
 
 
 local DEFAULT_IMAGE = "eclipse-mosquitto:2"
-
-
--- Run a shell command, returning success, combined stdout+stderr, and exit code.
--- @local
-local function run(cmd)
-  local handle = assert(io.popen(cmd.." 2>&1"))
-  local output = handle:read("*a") or ""
-  local ok, _, code = handle:close()
-  return not not ok, output, code
-end
 
 
 -- Find a container engine on PATH, preferring docker.
@@ -70,7 +62,7 @@ local function tmp_conf_path()
     "HOME environment variable not set; needed to place the generated " ..
     "broker config somewhere the container engine can bind-mount it from")
   local dir = home.."/.cache/busted-luamqttt"
-  assert(os.execute(("mkdir -p '%s'"):format(dir)))
+  assert(pl_dir.makepath(dir))
   -- os.tmpname() only to borrow a unique suffix; the file it creates (in the
   -- system temp dir) is unused and removed again immediately
   local tmp = os.tmpname()
@@ -131,23 +123,24 @@ function RealBroker:start()
   self.conf_path = conf_path
 
   local cmd = "%s run -d --rm -p 127.0.0.1::1883 -v %s:/mosquitto/config/mosquitto.conf %s"
-  local ok, output = run(cmd:format(self.engine, conf_path, self.image))
+  local ok, _, stdout, stderr = pl_utils.executeex(cmd:format(self.engine, conf_path, self.image))
   if not ok then
     os.remove(conf_path)
     self.conf_path = nil
-    error("failed to start real broker container: "..output)
+    error("failed to start real broker container: "..stdout..stderr)
   end
-  self.container_id = (str_gsub(output, "%s+$", ""))
+  self.container_id = (str_gsub(stdout, "%s+$", ""))
 
-  local port_ok, port_output = run(("%s port %s 1883/tcp"):format(self.engine, self.container_id))
+  local port_ok, _, port_stdout, port_stderr =
+    pl_utils.executeex(("%s port %s 1883/tcp"):format(self.engine, self.container_id))
   if not port_ok then
     self:stop()
-    error("failed to read real broker container port: "..port_output)
+    error("failed to read real broker container port: "..port_stdout..port_stderr)
   end
-  local host, port = port_output:match("([%d%.]+):(%d+)")
+  local host, port = port_stdout:match("([%d%.]+):(%d+)")
   if not (host and port) then
     self:stop()
-    error("could not parse container port mapping: "..port_output)
+    error("could not parse container port mapping: "..port_stdout)
   end
   self.host = host
   self.port = tonumber(port)
@@ -162,7 +155,7 @@ end
 -- call on an already-stopped (or never-started) real_broker.
 function RealBroker:stop()
   if self.container_id then
-    run(("%s stop %s"):format(self.engine, self.container_id))
+    pl_utils.executeex(("%s stop %s"):format(self.engine, self.container_id))
     self.container_id = nil
   end
   if self.conf_path then
