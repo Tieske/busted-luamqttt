@@ -25,7 +25,12 @@ description = {
 
 dependencies = {
   "lua >= 5.2, < 5.6",
-  "luamqttt >= 3.4.1",
+  -- NOTE: git has tags up to v3.4.1, but the published rock lags far behind
+  -- (last published: t1.0.4) -- see the Homie 5 ecosystem plan's "LuaRocks
+  -- publishing deferred" decision. mqtt/ is unchanged between t1.0.4 and
+  -- the current source other than a comment typo fix, so this floor is both
+  -- the real ceiling LuaRocks can satisfy today and still API-safe.
+  "luamqttt >= 1.0.4",
   "copas >= 4.12.0",
   "busted-copas >= 0.1.0",
 }
