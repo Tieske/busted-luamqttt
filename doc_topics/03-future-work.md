@@ -1,6 +1,6 @@
 # Future work
 
-Optional backlog for `fake_broker` — not a roadmap, just things it
+Optional backlog for `FakeBroker` — not a roadmap, just things it
 deliberately doesn't do today (see
 [Fake vs. real broker](02-fake-vs-real-broker.md.html#Limitations)), written
 up in enough detail that an agent or contributor picking one up later
@@ -8,14 +8,14 @@ doesn't have to re-derive the context first. Each item is self-contained:
 read its own section, not the others, to start.
 
 None of these are implemented in the fake broker today, so none are planned
-unless a concrete test need shows up. If one does, `real_broker` already
+unless a concrete test need shows up. If one does, `RealBroker` already
 covers it today (a real `eclipse-mosquitto` speaks all of this); only reach
 for implementing it in the fake broker if the slowness or container
 dependency of the real one actually becomes a problem for that test.
 
 ## QoS 2
 
-**Problem**: `fake_broker` only implements QoS 0 delivery semantics.
+**Problem**: `FakeBroker` only implements QoS 0 delivery semantics.
 `_route_publish` (`src/busted-luamqttt/fake_broker.lua`) hardcodes
 `qos = 0` on every delivered PUBLISH regardless of the subscriber's granted
 QoS, and `_handle`'s PUBLISH branch only ever sends a PUBACK (QoS 1
@@ -54,7 +54,7 @@ was briefly disconnected, without re-subscribing.
 **Suggested approach**: keyed by `client_id` (not by connection object,
 since the whole point is surviving the old connection's death), the broker
 needs a session store: `{ [client_id] = { subscriptions = {...} } }`, kept
-on `fake_broker` itself rather than per-connection. On CONNECT, look up
+on `FakeBroker` itself rather than per-connection. On CONNECT, look up
 `packet.clean` (already parsed by `mqtt.protocol4`) — if false and a prior
 session exists, restore its subscriptions and reply `sp = true`; otherwise
 start fresh and reply `sp = false`. Needs a decision on when a session
@@ -81,7 +81,7 @@ and replies SUBACK — nothing else.
 publishing retained state (e.g. "online"/"offline") that a client should
 see immediately on subscribing, before any new publish happens.
 
-**Suggested approach**: a `retained` table on `fake_broker` keyed by exact
+**Suggested approach**: a `retained` table on `FakeBroker` keyed by exact
 topic (`{ [topic] = {payload = ..., qos = ...} }`), written to (or cleared
 from, on an empty-payload retained publish — see MQTT v3.1.1 §3.3.1.3) by
 any PUBLISH with `retain = true`, independent of routing to live
@@ -110,7 +110,7 @@ client-initiated DISCONNECT path (`_handle`'s DISCONNECT branch, which
 already closes with `reason = nil` precisely because it's graceful and
 *shouldn't* trigger the will) — route the stored will through the same
 `_route_publish` used for ordinary PUBLISH packets, then proceed with the
-close. `fake_broker:disconnect()` (the test-control hook that simulates a
+close. `FakeBroker:disconnect()` (the test-control hook that simulates a
 broker-initiated drop) is the other natural trigger point, since it's
 already modelling an abnormal termination from the client's perspective.
 
@@ -132,7 +132,7 @@ after an auth failure, which a trivially-always-accepting fake broker can
 never provoke.
 
 **Suggested approach**: add an optional `credentials` table to
-`fake_broker.new(opts)` (e.g. `{ [username] = password }`); if provided,
+`FakeBroker.new(opts)` (e.g. `{ [username] = password }`); if provided,
 CONNECT checks `packet.username`/`packet.password` against it and replies
 CONNACK with `rc = 4` (and closes the connection, per spec — a rejected
 CONNECT is always followed by the broker closing the connection) rather
@@ -146,7 +146,7 @@ arbitrary `rc` values; nothing elsewhere assumes `rc == 0`).
 
 ## MQTT v5.0
 
-**Problem**: `fake_broker` only speaks MQTT v3.1.1 — it uses
+**Problem**: `FakeBroker` only speaks MQTT v3.1.1 — it uses
 `mqtt.protocol4` directly (not `mqtt.protocol5`), and v5-only concepts
 (reason codes beyond v3.1.1's, user properties, topic aliases, session
 expiry intervals, shared subscriptions, etc.) have no representation

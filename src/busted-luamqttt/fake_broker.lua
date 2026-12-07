@@ -28,8 +28,8 @@ local tbl_remove = table.remove
 
 
 --- Initialize the module table
-local fake_broker = {}
-fake_broker.__index = fake_broker
+local FakeBroker = {}
+FakeBroker.__index = FakeBroker
 
 
 -- How long `receive()` pauses the calling coroutine before reporting "idle"
@@ -103,19 +103,20 @@ end
 
 
 --- Create a new fake broker.
--- @treturn fake_broker
+-- @treturn FakeBroker
 -- @usage
---   local broker = require("busted-luamqttt.fake_broker").new()
-function fake_broker.new()
+--   local FakeBroker = require("busted-luamqttt.fake_broker")
+--   local broker = FakeBroker.new()
+function FakeBroker.new()
   return setmetatable({
     connections = {}, -- set of connections that completed CONNECT: conn -> true
-  }, fake_broker)
+  }, FakeBroker)
 end
 
 
 --- Stop the broker: forcibly disconnects every currently connected client.
 -- Mainly useful for test teardown. Safe to call on an already-stopped broker.
-function fake_broker:stop()
+function FakeBroker:stop()
   for conn in pairs(self.connections) do
     conn:_close(nil)
   end
@@ -129,7 +130,7 @@ end
 -- @tparam string client_id the `id` the client connected with
 -- @treturn boolean true if a matching, still-connected client was found and
 -- disconnected; false if none was
-function fake_broker:disconnect(client_id)
+function FakeBroker:disconnect(client_id)
   for conn in pairs(self.connections) do
     if conn.client_id == client_id then
       conn:_close(nil)
@@ -143,7 +144,7 @@ end
 --- Encode `args` (see `mqtt.protocol4.make_packet`) and queue the resulting
 -- bytes for `conn` to read via its `receive()`.
 -- @local
-function fake_broker:_deliver(conn, args)
+function FakeBroker:_deliver(conn, args)
   conn:_enqueue(tostring(make_packet(args)))
 end
 
@@ -152,7 +153,7 @@ end
 -- subscription, including the publisher itself if it subscribed to a
 -- matching topic — same as a real broker would.
 -- @local
-function fake_broker:_route_publish(packet)
+function FakeBroker:_route_publish(packet)
   for conn in pairs(self.connections) do
     for _, filter in ipairs(conn.subscriptions) do
       if topic_matches(filter, packet.topic) then
@@ -174,7 +175,7 @@ end
 
 --- Handle one fully-received packet (`data`: raw bytes) sent by `conn`.
 -- @local
-function fake_broker:_handle(conn, data)
+function FakeBroker:_handle(conn, data)
   local packet, err = parse_packet(string_reader(data))
   if not packet then
     conn:_close("malformed packet received: "..tostring(err))
@@ -235,10 +236,11 @@ end
 -- @treturn table a connector prototype; see `mqtt.connector` for the
 -- interface it implements.
 -- @usage
---   local broker = require("busted-luamqttt.fake_broker").new()
+--   local FakeBroker = require("busted-luamqttt.fake_broker")
+--   local broker = FakeBroker.new()
 --   local client_a = mqtt.client{ id = "A", uri = "fake", connector = broker:connector() }
 --   local client_b = mqtt.client{ id = "B", uri = "fake", connector = broker:connector() }
-function fake_broker:connector()
+function FakeBroker:connector()
   local broker = self
   local connector = {}
   connector.__index = connector
@@ -330,4 +332,4 @@ function fake_broker:connector()
 end
 
 
-return fake_broker
+return FakeBroker

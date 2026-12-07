@@ -27,8 +27,8 @@ local str_gsub = string.gsub
 
 
 --- Initialize the module table
-local real_broker = {}
-real_broker.__index = real_broker
+local RealBroker = {}
+RealBroker.__index = RealBroker
 
 
 local DEFAULT_IMAGE = "eclipse-mosquitto:2"
@@ -85,13 +85,13 @@ end
 -- @tparam[opt] string opts.engine `"docker"` or `"podman"`; auto-detected
 -- (preferring docker) if not given
 -- @tparam[opt="eclipse-mosquitto:2"] string opts.image broker image to run
--- @treturn real_broker
-function real_broker.new(opts)
+-- @treturn RealBroker
+function RealBroker.new(opts)
   opts = opts or {}
   return setmetatable({
     engine = opts.engine or detect_engine(),
     image = opts.image or DEFAULT_IMAGE,
-  }, real_broker)
+  }, RealBroker)
 end
 
 
@@ -100,7 +100,7 @@ end
 -- attempts (not a blocking sleep) so other coroutines keep running while
 -- this, one-time, setup wait is in progress.
 -- @local
-function real_broker:_wait_ready(timeout)
+function RealBroker:_wait_ready(timeout)
   timeout = timeout or 5
   local deadline = os.time() + timeout
   repeat
@@ -121,7 +121,7 @@ end
 --- Start the broker container.
 -- @treturn table `{ uri = "host:port" }`, suitable as `mqtt.client`'s `uri`
 -- option (together with luamqtt's normal, unmodified connector)
-function real_broker:start()
+function RealBroker:start()
   assert(not self.container_id, "real_broker already started")
 
   local conf_path = tmp_conf_path()
@@ -160,7 +160,7 @@ end
 
 --- Stop the broker container and remove the generated config file. Safe to
 -- call on an already-stopped (or never-started) real_broker.
-function real_broker:stop()
+function RealBroker:stop()
   if self.container_id then
     run(("%s stop %s"):format(self.engine, self.container_id))
     self.container_id = nil
@@ -172,4 +172,4 @@ function real_broker:stop()
 end
 
 
-return real_broker
+return RealBroker

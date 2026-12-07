@@ -4,7 +4,7 @@
 local mqtt = require "mqtt"
 local mqtt_loop = require "mqtt.loop"
 local bc = require "busted-copas"
-local fake_broker = require "busted-luamqttt.fake_broker"
+local FakeBroker = require "busted-luamqttt.fake_broker"
 
 
 describe("a device publishing its state", function()
@@ -16,7 +16,7 @@ describe("a device publishing its state", function()
 
 
   before_each(function()
-    broker = fake_broker.new()
+    broker = FakeBroker.new()
   end)
 
 

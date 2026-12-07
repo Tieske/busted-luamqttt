@@ -2,8 +2,8 @@ local copas = require "copas"
 local mqtt = require "mqtt"
 local mqtt_loop = require "mqtt.loop"
 local bc = require "busted-copas"
-local fake_broker = require "busted-luamqttt.fake_broker"
-local real_broker = require "busted-luamqttt.real_broker"
+local FakeBroker = require "busted-luamqttt.fake_broker"
+local RealBroker = require "busted-luamqttt.real_broker"
 
 
 -- Each provider starts a broker and returns the `mqtt.client` options
@@ -16,7 +16,7 @@ local providers = {
   {
     name = "fake broker",
     start = function()
-      local broker = fake_broker.new()
+      local broker = FakeBroker.new()
       return broker, function(id)
         return { id = id, uri = "fake-broker", clean = true, connector = broker:connector() }
       end
@@ -27,7 +27,7 @@ local providers = {
   {
     name = "real broker (docker/podman)",
     start = function()
-      local broker = real_broker.new()
+      local broker = RealBroker.new()
       local ok, info = pcall(broker.start, broker)
       if not ok then
         return nil, nil, info -- `info` is the error message in this branch

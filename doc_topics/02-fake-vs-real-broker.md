@@ -10,9 +10,9 @@ published, does a wildcard subscription match, does unsubscribing stop
 delivery. No network, no broker process, fast enough to use in every test.
 
 ```lua
-local fake_broker = require "busted-luamqttt.fake_broker"
+local FakeBroker = require "busted-luamqttt.fake_broker"
 
-local broker = fake_broker.new()
+local broker = FakeBroker.new()
 local client = mqtt.client{
   id = "my-client",
   uri = "fake-broker", -- ignored; the fake broker doesn't use it
@@ -38,9 +38,9 @@ actual broker, not a stand-in for one — a conformance check that the fake
 broker behaves the same way a real one does, for example.
 
 ```lua
-local real_broker = require "busted-luamqttt.real_broker"
+local RealBroker = require "busted-luamqttt.real_broker"
 
-local broker = real_broker.new()
+local broker = RealBroker.new()
 local info = broker:start() -- {uri = "127.0.0.1:<ephemeral port>"}
 local client = mqtt.client{ id = "my-client", uri = info.uri, clean = true }
 mqtt_loop.add(client)
@@ -48,7 +48,7 @@ mqtt_loop.add(client)
 broker:stop()
 ```
 
-`real_broker:start()` needs `docker` or `podman` on `PATH`, and pulls
+`broker:start()` needs `docker` or `podman` on `PATH`, and pulls
 `eclipse-mosquitto:2` the first time it runs. See
 `spec/03-conformance_spec.lua` for a suite that runs the same scenarios
 against both brokers, skipping the real one with `pending(...)` when no

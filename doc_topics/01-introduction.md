@@ -36,10 +36,10 @@ From here on, run your tests exactly as before:
 
 ## Fake vs. real broker
 
-- `fake_broker` — an in-process broker, for everyday pub/sub tests. Nothing
+- `FakeBroker` — an in-process broker, for everyday pub/sub tests. Nothing
   touches the network; a test suite with dozens of these runs in
   milliseconds.
-- `real_broker` — a local `docker`/`podman` container, for the smaller set
+- `RealBroker` — a local `docker`/`podman` container, for the smaller set
   of tests that should be checked against a genuine broker.
 
 See [Fake vs. real broker](02-fake-vs-real-broker.md.html) for how to pick
