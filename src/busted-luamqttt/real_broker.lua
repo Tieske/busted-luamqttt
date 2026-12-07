@@ -24,6 +24,7 @@ local copas = require "copas"
 local socket = require "socket"
 local pl_utils = require "pl.utils"
 local pl_dir = require "pl.dir"
+local pl_path = require "pl.path"
 
 local str_gsub = string.gsub
 
@@ -58,9 +59,7 @@ end
 -- this runs on, including plain Linux Docker with no VM involved at all.
 -- @local
 local function tmp_conf_path()
-  local home = assert(os.getenv("HOME"),
-    "HOME environment variable not set; needed to place the generated " ..
-    "broker config somewhere the container engine can bind-mount it from")
+  local home = assert(pl_path.expanduser("~"))
   local dir = home.."/.cache/busted-luamqttt"
   assert(pl_dir.makepath(dir))
   -- os.tmpname() only to borrow a unique suffix; the file it creates (in the
