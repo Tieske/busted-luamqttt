@@ -1,18 +1,20 @@
---- Locally-managed, real MQTT broker, for the conformance tier.
+--- Locally-managed, real MQTT broker, for tests that need one.
 --
--- For the handful of scenarios that should be checked against a real
--- broker rather than the fake one — without hand-managing a broker
--- container yourself in every test suite that needs one. Starts/stops a
--- plain `eclipse-mosquitto` container via `docker` or `podman` (whichever
--- is found on `PATH`), bound to an ephemeral host port so parallel test
--- runs don't collide. Returns a connection `uri` only — no custom
--- connector is involved, since talking to a real local broker is exactly
--- what luamqtt's own, unmodified connectors (e.g. `mqtt.connector.copas`)
--- already do.
+-- For any test that should run against a real broker rather than the fake
+-- one — without hand-managing a broker container yourself in every test
+-- suite that needs one. Starts/stops a plain `eclipse-mosquitto` container
+-- via `docker` or `podman` (whichever is found on `PATH`), bound to an
+-- ephemeral host port so parallel test runs don't collide. Returns a
+-- connection `uri` only — no custom connector is involved, since talking to
+-- a real local broker is exactly what luamqtt's own, unmodified connectors
+-- (e.g. `mqtt.connector.copas`) already do.
 --
--- This is for the conformance tier (checking the fake broker's behaviour
--- against a real one on a handful of scenarios), not a general
--- integration-testing facility. See
+-- It is minimal, not configurable: a fixed image, and a fixed bare config
+-- (`listener 1883`, `allow_anonymous true`) with no way to pass TLS, auth,
+-- or other mosquitto options. `spec/03-conformance_spec.lua` uses it to
+-- check the fake broker's behaviour against a real one on a handful of
+-- scenarios, but that's one use among others, not this module's only
+-- purpose. See
 -- [fake vs. real broker](../topics/02-fake-vs-real-broker.md.html) for the
 -- macOS/Docker Desktop bind-mount gotcha this module works around.
 --
@@ -45,8 +47,8 @@ local function detect_engine()
       return engine
     end
   end
-  error("neither 'docker' nor 'podman' found on PATH; the real-broker " ..
-        "conformance tier needs one of them")
+  error("neither 'docker' nor 'podman' found on PATH; the real broker " ..
+        "needs one of them")
 end
 
 
