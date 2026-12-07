@@ -24,7 +24,10 @@ description = {
 }
 
 dependencies = {
-  "lua >= 5.1, < 5.6",
+  "lua >= 5.2, < 5.6",
+  "luamqttt >= 3.4.1",
+  "copas >= 4.12.0",
+  "busted-copas >= 0.1.0",
 }
 
 build = {
@@ -32,12 +35,8 @@ build = {
 
   modules = {
     ["busted-luamqttt.init"] = "src/busted-luamqttt/init.lua",
-  },
-
-  install = {
-    bin = {
-      ["busted-luamqttt"] = "bin/busted-luamqttt.lua",
-    }
+    ["busted-luamqttt.fake_broker"] = "src/busted-luamqttt/fake_broker.lua",
+    ["busted-luamqttt.real_broker"] = "src/busted-luamqttt/real_broker.lua",
   },
 
   copy_directories = {

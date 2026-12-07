@@ -1,6 +1,18 @@
---- This module does something.
+--- busted-luamqttt — test tools for developing LuaMQTTT driven Lua applications.
 --
--- Explain some basics, or the design.
+-- A general-purpose Busted test-helper library for software built on
+-- `luamqttt` (the published name of `luamqtt`) — independent of any
+-- particular application. Provides:
+--
+-- * `busted-luamqttt.fake_broker`: an in-process, network-free fake MQTT
+--   broker, for fast unit tests with zero network.
+-- * `busted-luamqttt.real_broker`: a locally podman/docker-managed real
+--   MQTT broker, for the conformance tier (checking the fake broker's
+--   behaviour against a real one) and other local-broker integration tests.
+--
+-- Depends on `busted-copas`: tests using either module must run under it
+-- (configure `lua = "busted-copas"` in your `.busted` file), since both
+-- modules yield into a real Copas loop.
 --
 -- @copyright Copyright (c) 2026-2026 Thijs Schreijer
 -- @author Thijs Schreijer
@@ -11,23 +23,7 @@ M._VERSION = "0.0.1"
 M._COPYRIGHT = "Copyright (c) 2026-2026 Thijs Schreijer"
 M._DESCRIPTION = "test tools for developing LuaMQTTT driven Lua applications"
 
-
---- Does something.
--- It will do what you tell it.
--- @tparam string|function what the thing that has to be done
--- @tparam[opt=false] boolean force set to a truthy value to force it.
--- @treturn boolean success
--- @treturn nil|string error message on failure
--- @usage
--- local success, err = project.do_something("tell a lie", true)
--- if not success then
---     print("failed at lying; ", err)
--- end
-function M.do_something(what, force)
-  assert(type(what) == "string" or type(what) == "function", "Expected a string or function")
-
-  -- implement
-
-end
+M.fake_broker = require "busted-luamqttt.fake_broker"
+M.real_broker = require "busted-luamqttt.real_broker"
 
 return M
