@@ -7,12 +7,11 @@ up in enough detail that an agent or contributor picking one up later
 doesn't have to re-derive the context first. Each item is self-contained:
 read its own section, not the others, to start.
 
-None of these are needed for the fake broker's one job — multi-client topic
-routing — so none are planned unless a concrete test need shows up. If one
-does, `real_broker` already covers it today (a real `eclipse-mosquitto`
-speaks all of this); only reach for implementing it in the fake broker if
-the slowness or container dependency of the real one actually becomes a
-problem for that test.
+None of these are implemented in the fake broker today, so none are planned
+unless a concrete test need shows up. If one does, `real_broker` already
+covers it today (a real `eclipse-mosquitto` speaks all of this); only reach
+for implementing it in the fake broker if the slowness or container
+dependency of the real one actually becomes a problem for that test.
 
 ## QoS 2
 
@@ -153,9 +152,9 @@ arbitrary `rc` values; nothing elsewhere assumes `rc == 0`).
 expiry intervals, shared subscriptions, etc.) have no representation
 anywhere in `_handle`.
 
-**Why it might matter**: only if a downstream project actually needs to
-test v5-specific client behaviour — nothing in the Homie 5 ecosystem plan
-currently requires v5.
+**Why it might matter**: only if a project using `busted-luamqttt` actually
+needs to test v5-specific client behaviour. No current user of this library
+does.
 
 **Suggested approach**: this is the largest item on this list by far, not
 a small addition to the existing module. luamqtt's `mqtt.protocol5` is a
@@ -167,8 +166,6 @@ existing v3.1.1-shaped logic. Worth treating as "would this be a new
 sibling module (`fake_broker5`?) rather than a mode of this one" as the
 first design question, before writing any code.
 
-**Open questions**: is this in scope for `busted-luamqttt` at all, given
-its stated goal is testing the Homie 5 ecosystem's MQTT-driven code, none
-of which currently targets v5? Worth confirming there's a real need before
-starting — this is speculative in a way the other items on this list
-aren't.
+**Open questions**: is this worth building before a real user asks for it?
+This is speculative in a way the other items on this list aren't — worth
+confirming there's an actual v5 test need first.
