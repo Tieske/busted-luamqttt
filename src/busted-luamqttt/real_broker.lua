@@ -116,9 +116,7 @@ function RealBroker:start()
   assert(not self.container_id, "real_broker already started")
 
   local conf_path = tmp_conf_path()
-  local conf = assert(io.open(conf_path, "w"))
-  conf:write("listener 1883\nallow_anonymous true\n")
-  conf:close()
+  assert(pl_utils.writefile(conf_path, "listener 1883\nallow_anonymous true\n"))
   self.conf_path = conf_path
 
   local cmd = "%s run -d --rm -p 127.0.0.1::1883 -v %s:/mosquitto/config/mosquitto.conf %s"
