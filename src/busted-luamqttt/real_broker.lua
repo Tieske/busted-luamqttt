@@ -86,16 +86,16 @@ function RealBroker.new(opts)
 end
 
 
--- Poll `host:port` with a plain blocking connect until it accepts
--- connections, or `timeout` seconds pass. Uses `copas.pause` between
--- attempts (not a blocking sleep) so other coroutines keep running while
--- this, one-time, setup wait is in progress.
+-- Poll `host:port` with a copas-wrapped connect (yields instead of blocking
+-- the whole scheduler) until it accepts connections, or `timeout` seconds
+-- pass. Uses `copas.pause` between attempts so other coroutines keep running
+-- while this, one-time, setup wait is in progress.
 -- @local
 function RealBroker:_wait_ready(timeout)
   timeout = timeout or 5
   local deadline = copas.gettime() + timeout
   repeat
-    local sock = socket.tcp()
+    local sock = copas.wrap(socket.tcp())
     sock:settimeout(0.2)
     local ok = sock:connect(self.host, self.port)
     sock:close()
