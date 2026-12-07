@@ -1,6 +1,6 @@
-project='[repo-name]'
-title='[module-name] docs'
-description='[short-description]'
+project='busted-luamqttt'
+title='busted-luamqttt docs'
+description='test tools for developing LuaMQTTT driven Lua applications'
 
 format='markdown'
 use_markdown_titles = true

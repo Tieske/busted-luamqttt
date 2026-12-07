@@ -1,5 +1,5 @@
 modules = {
-   ["[module-name].*"] = "src"
+   ["busted-luamqttt.*"] = "src"
 }
 
 runreport = true

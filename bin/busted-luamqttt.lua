@@ -2,12 +2,12 @@
 
 --- CLI application.
 -- Description goes here.
--- @script [module-name]
+-- @script busted-luamqttt
 -- @usage
 -- # start the application from a shell
--- [module-name] --some --options=here
+-- busted-luamqttt --some --options=here
 
-print("Welcome to the [module-name] CLI, echoing arguments:")
+print("Welcome to the busted-luamqttt CLI, echoing arguments:")
 for i, val in ipairs(arg) do
   print(i .. ":", val)
 end
