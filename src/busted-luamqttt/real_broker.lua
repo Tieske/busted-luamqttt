@@ -29,9 +29,6 @@ local str_gsub = string.gsub
 --- Initialize the module table
 local real_broker = {}
 real_broker.__index = real_broker
-real_broker._VERSION = "0.0.1"
-real_broker._COPYRIGHT = "Copyright (c) 2026-2026 Thijs Schreijer"
-real_broker._DESCRIPTION = "Local docker/podman MQTT broker for the conformance tests"
 
 
 local DEFAULT_IMAGE = "eclipse-mosquitto:2"

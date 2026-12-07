@@ -30,9 +30,6 @@ local tbl_remove = table.remove
 --- Initialize the module table
 local fake_broker = {}
 fake_broker.__index = fake_broker
-fake_broker._VERSION = "0.0.1"
-fake_broker._COPYRIGHT = "Copyright (c) 2026-2026 Thijs Schreijer"
-fake_broker._DESCRIPTION = "In-process, network-free fake MQTT broker for testing luamqtt code"
 
 
 -- How long `receive()` pauses the calling coroutine before reporting "idle"
