@@ -75,7 +75,9 @@ scheduler.
   authentication checks, and MQTT v5.0 are not implemented by the fake
   broker — only MQTT v3.1.1's QoS 0/1 pub/sub is. None of these are needed
   for the one thing the fake broker exists for: multi-client topic routing.
-  Reach for the real broker for anything that needs them.
+  Reach for the real broker for anything that needs them today; see
+  [Future work](03-future-work.md.html) for notes on implementing any of
+  them in the fake broker instead, if that ever becomes worth it.
 - The real broker needs `$HOME`-shared storage, not `/tmp`. Its config file
   is written under `$HOME/.cache/busted-luamqttt/`, not the system's temp
   directory — on macOS, Docker Desktop's and Podman's VMs don't bind-mount
