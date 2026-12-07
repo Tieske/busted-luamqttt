@@ -1,18 +1,16 @@
 --- In-process, network-free fake MQTT broker.
 --
--- Implements just enough real MQTT v3.1.1 broker behaviour — CONNECT/CONNACK,
--- SUBSCRIBE/SUBACK (with wildcard topic matching), PUBLISH routing across
--- multiple connected fake clients, UNSUBSCRIBE/UNSUBACK, PINGREQ/PINGRESP,
--- and client-initiated DISCONNECT — to make multi-client pub/sub scenarios
--- testable without a real broker or network. Operates at the wire/byte
--- level: packets are encoded/decoded through `mqtt.protocol4`, luamqtt's own
--- (real) codec, so this also exercises that code path.
---
--- Deliberately NOT implemented (see the busted-luamqttt sub-plan): QoS 2,
--- persistent sessions, retained messages, the `will` message, authentication
--- checks, and MQTT v5.0 (only v3.1.1 is spoken). None of these are needed to
--- make the one thing this module exists for — multi-client topic routing —
--- testable.
+-- Drives multi-client pub/sub tests — does client B receive what client A
+-- published, does a wildcard subscription match, does unsubscribing stop
+-- delivery — with no real broker, no network, and no hand-scripted byte
+-- sequences per test. It implements just enough real MQTT v3.1.1 broker
+-- behaviour at the wire/byte level, encoding/decoding packets through
+-- `mqtt.protocol4` (luamqtt's own real codec), so a test using it still
+-- exercises that code path. QoS 2, persistent sessions, retained messages,
+-- the `will` message, authentication and MQTT v5.0 are deliberately not
+-- implemented — see
+-- [fake vs. real broker](../topics/02-fake-vs-real-broker.md.html) for how
+-- it works and its full limitations.
 --
 -- @copyright Copyright (c) 2026-2026 Thijs Schreijer
 -- @author Thijs Schreijer

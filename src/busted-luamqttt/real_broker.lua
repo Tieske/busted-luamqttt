@@ -1,15 +1,20 @@
 --- Locally-managed, real MQTT broker, for the conformance tier.
 --
--- Starts/stops a plain `eclipse-mosquitto` container via `docker` or
--- `podman` (whichever is found on `PATH`), with anonymous auth and no
--- persistence, bound to an ephemeral host port so parallel test runs don't
--- collide. Returns a connection `uri` only — no custom connector is
--- involved, since talking to a real local broker is exactly what luamqtt's
--- own, unmodified connectors (e.g. `mqtt.connector.copas`) already do.
+-- For the handful of scenarios that should be checked against a real
+-- broker rather than the fake one — without hand-managing a broker
+-- container yourself in every test suite that needs one. Starts/stops a
+-- plain `eclipse-mosquitto` container via `docker` or `podman` (whichever
+-- is found on `PATH`), bound to an ephemeral host port so parallel test
+-- runs don't collide. Returns a connection `uri` only — no custom
+-- connector is involved, since talking to a real local broker is exactly
+-- what luamqtt's own, unmodified connectors (e.g. `mqtt.connector.copas`)
+-- already do.
 --
--- Scope: this is for the conformance tier (checking the fake broker's
--- behaviour against a real one on a handful of scenarios), not a general
--- integration-testing facility. See the busted-luamqttt sub-plan.
+-- This is for the conformance tier (checking the fake broker's behaviour
+-- against a real one on a handful of scenarios), not a general
+-- integration-testing facility. See
+-- [fake vs. real broker](../topics/02-fake-vs-real-broker.md.html) for the
+-- macOS/Docker Desktop bind-mount gotcha this module works around.
 --
 -- @copyright Copyright (c) 2026-2026 Thijs Schreijer
 -- @author Thijs Schreijer

@@ -1,14 +1,17 @@
 --- busted-luamqttt — test tools for developing LuaMQTTT driven Lua applications.
 --
--- A general-purpose Busted test-helper library for software built on
--- `luamqttt` (the published name of `luamqtt`) — independent of any
--- particular application. Provides:
+-- Testing MQTT-driven code usually means standing up a real broker for
+-- every test run, or hand-rolling a stub for luamqtt's wire protocol
+-- yourself. This library removes both costs:
 --
--- * `busted-luamqttt.fake_broker`: an in-process, network-free fake MQTT
---   broker, for fast unit tests with zero network.
--- * `busted-luamqttt.real_broker`: a locally podman/docker-managed real
---   MQTT broker, for the conformance tier (checking the fake broker's
---   behaviour against a real one) and other local-broker integration tests.
+-- * `busted-luamqttt.fake_broker`: an in-process fake broker, so
+--   multi-client pub/sub tests run instantly, with zero network.
+-- * `busted-luamqttt.real_broker`: a one-line local broker (docker/podman),
+--   for the handful of tests that should still run against the real thing.
+--
+-- See the [introduction](../topics/01-introduction.md.html) for more, and
+-- [fake vs. real broker](../topics/02-fake-vs-real-broker.md.html) for how
+-- the fake broker works and its limitations.
 --
 -- Depends on `busted-copas`: tests using either module must run under it
 -- (configure `lua = "busted-copas"` in your `.busted` file), since both
