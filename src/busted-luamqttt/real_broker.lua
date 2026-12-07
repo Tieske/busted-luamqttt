@@ -88,8 +88,8 @@ end
 
 -- Poll `host:port` with a copas-wrapped connect (yields instead of blocking
 -- the whole scheduler) until it accepts connections, or `timeout` seconds
--- pass. Uses `copas.pause` between attempts so other coroutines keep running
--- while this, one-time, setup wait is in progress.
+-- pass. `copas.pause` between attempts is just a retry backoff -- the
+-- connect itself already yields to other coroutines while it waits.
 -- @local
 function RealBroker:_wait_ready(timeout)
   timeout = timeout or 5
