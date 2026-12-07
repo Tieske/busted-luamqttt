@@ -127,6 +127,24 @@ describe("fake_broker", function()
     end))
 
 
+    it("does not match a leading wildcard against a '$'-prefixed topic", bc.timeout(2, function()
+      local publisher = new_client("publisher")
+      local subscriber = new_client("subscriber")
+      local subscribed, received = false, false
+
+      subscriber:on("subscribe", function() subscribed = true end)
+      subscriber:on("message", function() received = true end)
+      subscriber:subscribe{ topic = "#" }
+
+      bc.wait(function() return subscribed end)
+      publisher:publish{ topic = "$SYS/broker/uptime", payload = "123" }
+
+      -- give the (non-)delivery a moment to (not) happen
+      copas.pause(0.2)
+      assert.is_false(received)
+    end))
+
+
     it("delivers to the publisher itself when subscribed to a matching topic", bc.timeout(2,
     function()
       local client = new_client("client-a")

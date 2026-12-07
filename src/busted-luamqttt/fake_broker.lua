@@ -22,6 +22,7 @@ local protocol4 = require "mqtt.protocol4"
 local packet_type = require("mqtt.protocol").packet_type
 local make_packet = protocol4.make_packet
 local parse_packet = protocol4.parse_packet
+local compile_topic_pattern = require("mqtt").compile_topic_pattern
 
 local str_sub = string.sub
 local tbl_remove = table.remove
@@ -59,45 +60,27 @@ local function string_reader(data)
 end
 
 
---- Split a topic (or topic filter) into its `/`-separated segments.
--- @local
-local function split_topic(topic)
-  local segments = {}
-  for segment in (topic.."/"):gmatch("([^/]*)/") do
-    segments[#segments + 1] = segment
-  end
-  return segments
-end
-
-
 --- Check whether subscription `filter` (may contain `+`/`#` wildcards)
--- matches a concrete published `topic`.
+-- matches a concrete published `topic`. Reuses luamqtt's own
+-- `mqtt.compile_topic_pattern` to compile the filter into a Lua pattern, so
+-- wildcard semantics stay identical to what a real luamqtt client expects.
 -- DOC: MQTT v3.1.1 4.7 Topic Names and Topic Filters.
 -- @local
 local function topic_matches(filter, topic)
-  local filter_segs = split_topic(filter)
-  local topic_segs = split_topic(topic)
-
-  -- DOC 4.7.2: a wildcard in the first position must not match a topic
-  -- that starts with '$' (reserved for broker-internal topics, e.g. "$SYS/").
-  if (filter_segs[1] == "#" or filter_segs[1] == "+") and topic_segs[1]:sub(1, 1) == "$" then
+  -- DOC 4.7.2: a wildcard in the first position must not match a topic that
+  -- starts with '$' (reserved for broker-internal topics, e.g. "$SYS/") --
+  -- not enforced by compile_topic_pattern, which is a client-side helper
+  -- with no notion of broker-reserved topics.
+  local first_segment = filter:match("^[^/]*")
+  if (first_segment == "#" or first_segment == "+") and topic:sub(1, 1) == "$" then
     return false
   end
 
-  for i, fseg in ipairs(filter_segs) do
-    if fseg == "#" then
-      return true -- matches this level and everything below it
-    end
-    local tseg = topic_segs[i]
-    if tseg == nil then
-      return false -- filter has more levels than the topic has
-    end
-    if fseg ~= "+" and fseg ~= tseg then
-      return false
-    end
+  local pattern = compile_topic_pattern(filter)
+  if not pattern then
+    return false -- invalid filter syntax can never match
   end
-
-  return #filter_segs == #topic_segs
+  return topic:match(pattern) ~= nil
 end
 
 

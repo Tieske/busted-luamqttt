@@ -61,7 +61,10 @@ interface luamqtt's `mqtt.connector.*` modules implement. The Copas loop
 integration (`mqtt.loop.copas`) runs completely unmodified against it, and
 packets are encoded and decoded through `mqtt.protocol4`, luamqtt's own real
 codec — so a test using the fake broker still exercises luamqtt's actual
-wire protocol, just not a real socket.
+wire protocol, just not a real socket. Wildcard subscription matching
+reuses `mqtt.compile_topic_pattern` for the same reason: matching stays
+identical to what a real luamqtt client expects, instead of depending on a
+second, hand-rolled understanding of `+`/`#` semantics.
 
 The connector's `receive()` briefly pauses (`copas.pause`) when nothing is
 queued yet for a connection, mirroring the small wait a real blocking
