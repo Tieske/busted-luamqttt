@@ -39,14 +39,11 @@ RealBroker.__index = RealBroker
 local DEFAULT_IMAGE = "eclipse-mosquitto:2"
 
 
--- Find a container engine on PATH, preferring docker. Uses `pl.utils.execute`
--- rather than plain `os.execute`: on Lua 5.1, `os.execute` returns a raw
--- status code rather than a boolean, and any non-nil number is truthy, so
--- `if os.execute(...)` would treat a failed `command -v` as success.
+-- Find a container engine on PATH, preferring docker.
 -- @local
 local function detect_engine()
   for _, engine in ipairs({ "docker", "podman" }) do
-    if pl_utils.execute(("command -v %s > /dev/null 2>&1"):format(engine)) then
+    if os.execute(("command -v %s > /dev/null 2>&1"):format(engine)) then
       return engine
     end
   end

@@ -1,5 +1,5 @@
--- example test file
--- Run with: busted examples/pubsub_spec.lua
+-- example test file, against the fake broker
+-- Run with: busted examples/fake_broker_pubsub_spec.lua
 
 local mqtt = require "mqtt"
 local mqtt_loop = require "mqtt.loop"

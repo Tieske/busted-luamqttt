@@ -7,7 +7,8 @@ for luamqtt's wire protocol yourself. `busted-luamqttt` removes both costs
 real local one for the few scenarios that should run against the genuine
 article.
 
-See the [included example](../examples/pubsub_spec.lua.html).
+See the included examples: [fake broker](../examples/fake_broker_pubsub_spec.lua.html),
+[real broker](../examples/real_broker_pubsub_spec.lua.html).
 
 ## Installation
 

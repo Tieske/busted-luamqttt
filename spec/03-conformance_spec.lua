@@ -27,7 +27,12 @@ local providers = {
   {
     name = "real broker (docker/podman)",
     start = function()
-      local broker = RealBroker.new()
+      -- RealBroker.new() itself errors out if neither docker nor podman is
+      -- on PATH, so it needs the same pcall as start() does.
+      local new_ok, broker = pcall(RealBroker.new)
+      if not new_ok then
+        return nil, nil, broker -- `broker` is the error message in this branch
+      end
       local ok, info = pcall(broker.start, broker)
       if not ok then
         return nil, nil, info -- `info` is the error message in this branch
