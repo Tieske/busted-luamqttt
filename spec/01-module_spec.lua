@@ -14,11 +14,19 @@ describe("busted-luamqttt", function()
   end)
 
 
-  it("exposes fake_broker", function()
+  it("exposes fake_broker4", function()
     local mymod = require "busted-luamqttt"
 
-    assert.is.table(mymod.fake_broker)
-    assert.is_function(mymod.fake_broker.new)
+    assert.is.table(mymod.fake_broker4)
+    assert.is_function(mymod.fake_broker4.new)
+  end)
+
+
+  it("exposes fake_broker5", function()
+    local mymod = require "busted-luamqttt"
+
+    assert.is.table(mymod.fake_broker5)
+    assert.is_function(mymod.fake_broker5.new)
   end)
 
 

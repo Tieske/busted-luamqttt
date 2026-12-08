@@ -2,10 +2,10 @@ local copas = require "copas"
 local mqtt = require "mqtt"
 local mqtt_loop = require "mqtt.loop"
 local bc = require "busted-copas"
-local FakeBroker = require "busted-luamqttt.fake_broker"
+local FakeBroker4 = require "busted-luamqttt.fake_broker4"
 
 
-describe("fake_broker", function()
+describe("fake_broker4", function()
 
   local broker
 
@@ -32,7 +32,7 @@ describe("fake_broker", function()
 
 
   before_each(function()
-    broker = FakeBroker.new()
+    broker = FakeBroker4.new()
   end)
 
 
