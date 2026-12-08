@@ -28,9 +28,11 @@ local str_sub = string.sub
 local tbl_remove = table.remove
 
 
+
 --- Initialize the module table
 local FakeBroker = {}
 FakeBroker.__index = FakeBroker
+
 
 
 -- How long `receive()` pauses the calling coroutine before reporting "idle"
@@ -40,6 +42,7 @@ FakeBroker.__index = FakeBroker
 -- idle `step()` — would spin this one coroutine with no yield at all,
 -- starving every other coroutine in the scheduler.
 local IDLE_PAUSE = 0.01
+
 
 
 --- Build a `read_func(size)` (see `mqtt.protocol4.parse_packet`) over an
@@ -58,6 +61,7 @@ local function string_reader(data)
     return chunk
   end
 end
+
 
 
 --- Check whether subscription `filter` (may contain `+`/`#` wildcards)
@@ -97,6 +101,7 @@ function FakeBroker.new()
 end
 
 
+
 --- Stop the broker: forcibly disconnects every currently connected client.
 -- Mainly useful for test teardown. Safe to call on an already-stopped broker.
 function FakeBroker:stop()
@@ -104,6 +109,7 @@ function FakeBroker:stop()
     conn:_close(nil)
   end
 end
+
 
 
 --- Test-control hook: simulate the broker dropping one specific client's
@@ -124,12 +130,14 @@ function FakeBroker:disconnect(client_id)
 end
 
 
+
 --- Encode `args` (see `mqtt.protocol4.make_packet`) and queue the resulting
 -- bytes for `conn` to read via its `receive()`.
 -- @local
 function FakeBroker:_deliver(conn, args)
   conn:_enqueue(tostring(make_packet(args)))
 end
+
 
 
 --- Route an incoming PUBLISH to every connection with a matching
@@ -156,12 +164,13 @@ function FakeBroker:_route_publish(packet)
 end
 
 
+
 --- Handle one fully-received packet (`data`: raw bytes) sent by `conn`.
 -- @local
 function FakeBroker:_handle(conn, data)
   local packet, err = parse_packet(string_reader(data))
   if not packet then
-    conn:_close("malformed packet received: "..tostring(err))
+    conn:_close("malformed packet received: " .. tostring(err))
     return
   end
 
@@ -207,9 +216,10 @@ function FakeBroker:_handle(conn, data)
     conn:_close(nil) -- graceful, client-initiated
 
   else
-    conn:_close("unsupported packet type received: "..tostring(packet.type))
+    conn:_close("unsupported packet type received: " .. tostring(packet.type))
   end
 end
+
 
 
 --- Create a connector prototype bound to this broker, to use as the
@@ -275,7 +285,7 @@ function FakeBroker:connector()
       end
       self.outbox[self.outbox_head] = nil
       self.outbox_head = self.outbox_head + 1
-      self.read_buffer = self.read_buffer..queued
+      self.read_buffer = self.read_buffer .. queued
     end
     local chunk = str_sub(self.read_buffer, 1, size)
     self.read_buffer = str_sub(self.read_buffer, size + 1)
@@ -313,6 +323,7 @@ function FakeBroker:connector()
 
   return connector
 end
+
 
 
 return FakeBroker

@@ -1,6 +1,5 @@
 describe("busted-luamqttt", function()
 
-
   it("loads the module", function()
     local mymod
 

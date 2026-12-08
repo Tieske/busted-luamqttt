@@ -25,6 +25,7 @@ describe("a device publishing its state", function()
   end)
 
 
+
   it("is delivered to a subscriber on a matching topic", bc.timeout(2, function()
     local device = mqtt.client{
       id = "kitchen-sensor",

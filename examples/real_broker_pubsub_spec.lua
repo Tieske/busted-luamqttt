@@ -46,9 +46,10 @@ describe("a device publishing its state, against a real broker", function()
   end)
 
 
+
   it("is delivered to a subscriber on a matching topic", bc.timeout(10, function()
     if not broker then
-      pending("real broker unavailable: "..tostring(start_err))
+      pending("real broker unavailable: " .. tostring(start_err))
       return
     end
 

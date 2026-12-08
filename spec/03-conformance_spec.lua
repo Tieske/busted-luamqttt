@@ -49,7 +49,7 @@ local providers = {
 
 for _, provider in ipairs(providers) do
 
-  describe("conformance: "..provider.name, function()
+  describe("conformance: " .. provider.name, function()
 
     local broker, client_opts, start_err
 
@@ -83,7 +83,7 @@ for _, provider in ipairs(providers) do
 
     local function skip_if_unavailable()
       if not broker then
-        pending("broker unavailable: "..tostring(start_err))
+        pending("broker unavailable: " .. tostring(start_err))
         return true
       end
       return false

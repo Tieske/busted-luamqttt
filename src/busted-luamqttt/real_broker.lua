@@ -31,12 +31,15 @@ local pl_path = require "pl.path"
 local str_gsub = string.gsub
 
 
+
 --- Initialize the module table
 local RealBroker = {}
 RealBroker.__index = RealBroker
 
 
+
 local DEFAULT_IMAGE = "eclipse-mosquitto:2"
+
 
 
 -- Find a container engine on PATH, preferring docker.
@@ -52,6 +55,7 @@ local function detect_engine()
 end
 
 
+
 -- A path under $HOME, not under the system temp directory, to write the
 -- generated mosquitto config to. On macOS, Docker Desktop/podman machine run
 -- the engine inside a VM that by default only has the user's home directory
@@ -62,13 +66,13 @@ end
 -- @local
 local function tmp_conf_path()
   local home = assert(pl_path.expanduser("~"))
-  local dir = home.."/.cache/busted-luamqttt"
+  local dir = home .. "/.cache/busted-luamqttt"
   assert(pl_dir.makepath(dir))
   -- os.tmpname() only to borrow a unique suffix; the file it creates (in the
   -- system temp dir) is unused and removed again immediately
   local tmp = os.tmpname()
   os.remove(tmp)
-  return dir.."/mosquitto-"..tmp:match("[^/\\]+$")..".conf"
+  return dir .. "/mosquitto-" .. tmp:match("[^/\\]+$") .. ".conf"
 end
 
 
@@ -86,6 +90,7 @@ function RealBroker.new(opts)
     image = opts.image or DEFAULT_IMAGE,
   }, RealBroker)
 end
+
 
 
 -- Poll `host:port` with a copas-wrapped connect (yields instead of blocking
@@ -111,6 +116,7 @@ function RealBroker:_wait_ready(timeout)
 end
 
 
+
 --- Start the broker container.
 -- @treturn table `{ uri = "host:port" }`, suitable as `mqtt.client`'s `uri`
 -- option (together with luamqtt's normal, unmodified connector)
@@ -126,7 +132,7 @@ function RealBroker:start()
   if not ok then
     os.remove(conf_path)
     self.conf_path = nil
-    error("failed to start real broker container: "..stdout..stderr)
+    error("failed to start real broker container: " .. stdout .. stderr)
   end
   self.container_id = (str_gsub(stdout, "%s+$", ""))
 
@@ -134,20 +140,21 @@ function RealBroker:start()
     pl_utils.executeex(("%s port %s 1883/tcp"):format(self.engine, self.container_id))
   if not port_ok then
     self:stop()
-    error("failed to read real broker container port: "..port_stdout..port_stderr)
+    error("failed to read real broker container port: " .. port_stdout .. port_stderr)
   end
   local host, port = port_stdout:match("([%d%.]+):(%d+)")
   if not (host and port) then
     self:stop()
-    error("could not parse container port mapping: "..port_stdout)
+    error("could not parse container port mapping: " .. port_stdout)
   end
   self.host = host
   self.port = tonumber(port)
 
   self:_wait_ready()
 
-  return { uri = self.host..":"..self.port }
+  return { uri = self.host .. ":" .. self.port }
 end
+
 
 
 --- Stop the broker container and remove the generated config file. Safe to
@@ -162,6 +169,7 @@ function RealBroker:stop()
     self.conf_path = nil
   end
 end
+
 
 
 return RealBroker
