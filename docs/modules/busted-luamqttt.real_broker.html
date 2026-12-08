@@ -1,0 +1,204 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<head>
+    <title>busted-luamqttt docs</title>
+    <link rel="stylesheet" href="../ldoc.css" type="text/css" />
+</head>
+<body>
+
+<div id="container">
+
+<div id="product">
+	<div id="product_logo"></div>
+	<div id="product_name"><big><b></b></big></div>
+	<div id="product_description"></div>
+</div> <!-- id="product" -->
+
+
+<div id="main">
+
+
+<!-- Menu -->
+
+<div id="navigation">
+<br/>
+<h1>busted-luamqttt</h1>
+
+
+<ul>
+  <li><a href="../index.html">Index</a></li>
+</ul>
+
+<h2>Contents</h2>
+<ul>
+<li><a href="#Functions">Functions</a></li>
+</ul>
+
+
+<h2>Modules</h2>
+<ul class="nowrap">
+  <li><a href="../modules/busted-luamqttt.html">busted-luamqttt</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker4.html">busted-luamqttt.fake_broker4</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker5.html">busted-luamqttt.fake_broker5</a></li>
+  <li><strong>busted-luamqttt.real_broker</strong></li>
+</ul>
+<h2>Topics</h2>
+<ul class="">
+  <li><a href="../topics/01-introduction.md.html">Introduction</a></li>
+  <li><a href="../topics/02-fake-vs-real-broker.md.html">Fake vs. real broker</a></li>
+  <li><a href="../topics/03-fake-broker-v4-vs-v5.md.html">Fake broker: v3.1.1 vs v5.0</a></li>
+  <li><a href="../topics/04-future-work.md.html">Future work</a></li>
+  <li><a href="../topics/CHANGELOG.md.html">CHANGELOG</a></li>
+  <li><a href="../topics/LICENSE.md.html">MIT License</a></li>
+</ul>
+<h2>Examples</h2>
+<ul class="nowrap">
+  <li><a href="../examples/fake_broker4_pubsub_spec.lua.html">fake_broker4_pubsub_spec.lua</a></li>
+  <li><a href="../examples/fake_broker5_pubsub_spec.lua.html">fake_broker5_pubsub_spec.lua</a></li>
+  <li><a href="../examples/real_broker_pubsub_spec.lua.html">real_broker_pubsub_spec.lua</a></li>
+</ul>
+
+</div>
+
+<div id="content">
+
+<h1>Module <code>busted-luamqttt.real_broker</code></h1>
+<p>Locally-managed, real MQTT broker, for tests that need one.</p>
+<p> For any test that should run against a real broker rather than the fake
+ one — without hand-managing a broker container yourself in every test
+ suite that needs one. Starts/stops a plain <code>eclipse-mosquitto</code> container
+ via <code>docker</code> or <code>podman</code> (whichever is found on <code>PATH</code>), bound to an
+ ephemeral host port so parallel test runs don't collide. Returns a
+ connection <code>uri</code> only — no custom connector is involved, since talking to
+ a real local broker is exactly what luamqtt's own, unmodified connectors
+ (e.g. <code>mqtt.connector.copas</code>) already do.</p>
+
+<p> It is minimal, not configurable: a fixed image, and a fixed bare config
+ (<code>listener 1883</code>, <code>allow_anonymous true</code>) with no way to pass TLS, auth,
+ or other mosquitto options. <code>spec/03-conformance_spec.lua</code> uses it to
+ check the fake broker's behaviour against a real one on a handful of
+ scenarios, but that's one use among others, not this module's only
+ purpose. See
+ <a href="../topics/02-fake-vs-real-broker.md.html">fake vs. real broker</a> for the
+ macOS/Docker Desktop bind-mount gotcha this module works around.</p>
+    <h3>Info:</h3>
+    <ul>
+        <li><strong>Copyright</strong>: Copyright (c) 2026-2026 Thijs Schreijer</li>
+        <li><strong>License</strong>: MIT, see <a href="../topics/LICENSE.md.html#">LICENSE.md</a>.</li>
+        <li><strong>Author</strong>: Thijs Schreijer</li>
+    </ul>
+
+
+<h2><a href="#Functions">Functions</a></h2>
+<table class="function_list">
+	<tr>
+	<td class="name" nowrap><a href="#RealBroker.new">RealBroker.new ([opts])</a></td>
+	<td class="summary">Create a new real-broker handle.</td>
+	</tr>
+	<tr>
+	<td class="name" nowrap><a href="#RealBroker:start">RealBroker:start ()</a></td>
+	<td class="summary">Start the broker container.</td>
+	</tr>
+	<tr>
+	<td class="name" nowrap><a href="#RealBroker:stop">RealBroker:stop ()</a></td>
+	<td class="summary">Stop the broker container and remove the generated config file.</td>
+	</tr>
+</table>
+
+<br/>
+<br/>
+
+
+    <h2 class="section-header "><a name="Functions"></a>Functions</h2>
+
+    <dl class="function">
+    <dt>
+    <a name = "RealBroker.new"></a>
+    <strong>RealBroker.new ([opts])</strong>
+    </dt>
+    <dd>
+    Create a new real-broker handle.  Does not start anything yet.
+
+
+    <h3>Parameters:</h3>
+    <ul>
+        <li><span class="parameter">opts</span>
+
+
+        <ul>
+        <li><span class="parameter">engine</span>
+            <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.4">string</a></span>
+         <code>&quot;docker&quot;</code> or <code>&quot;podman&quot;</code>; auto-detected
+ (preferring docker) if not given
+         (<em>optional</em>)
+        </li>
+        <li><span class="parameter">image</span>
+            <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.4">string</a></span>
+         broker image to run
+         (<em>default</em> "eclipse-mosquitto:2")
+        </li>
+        </li></ul>
+    </ul>
+
+    <h3>Returns:</h3>
+    <ol>
+
+           <span class="types"><span class="type">RealBroker</span></span>
+
+
+
+    </ol>
+
+
+
+
+</dd>
+    <dt>
+    <a name = "RealBroker:start"></a>
+    <strong>RealBroker:start ()</strong>
+    </dt>
+    <dd>
+    Start the broker container.
+
+
+
+    <h3>Returns:</h3>
+    <ol>
+
+           <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.6">table</a></span>
+        <code>{ uri = &quot;host:port&quot; }</code>, suitable as <code>mqtt.client</code>'s <code>uri</code>
+ option (together with luamqtt's normal, unmodified connector)
+    </ol>
+
+
+
+
+</dd>
+    <dt>
+    <a name = "RealBroker:stop"></a>
+    <strong>RealBroker:stop ()</strong>
+    </dt>
+    <dd>
+    Stop the broker container and remove the generated config file.  Safe to
+ call on an already-stopped (or never-started) real_broker.
+
+
+
+
+
+
+
+</dd>
+</dl>
+
+
+</div> <!-- id="content" -->
+</div> <!-- id="main" -->
+<div id="about">
+<i>generated by <a href="http://github.com/lunarmodules/ldoc">LDoc 1.5.0</a></i>
+</div> <!-- id="about" -->
+</div> <!-- id="container" -->
+</body>
+</html>

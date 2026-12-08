@@ -1,0 +1,246 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<head>
+    <title>busted-luamqttt docs</title>
+    <link rel="stylesheet" href="../ldoc.css" type="text/css" />
+</head>
+<body>
+
+<div id="container">
+
+<div id="product">
+	<div id="product_logo"></div>
+	<div id="product_name"><big><b></b></big></div>
+	<div id="product_description"></div>
+</div> <!-- id="product" -->
+
+
+<div id="main">
+
+
+<!-- Menu -->
+
+<div id="navigation">
+<br/>
+<h1>busted-luamqttt</h1>
+
+
+<ul>
+  <li><a href="../index.html">Index</a></li>
+</ul>
+
+<h2>Contents</h2>
+<ul>
+<li><a href="#Functions">Functions</a></li>
+</ul>
+
+
+<h2>Modules</h2>
+<ul class="nowrap">
+  <li><a href="../modules/busted-luamqttt.html">busted-luamqttt</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker4.html">busted-luamqttt.fake_broker4</a></li>
+  <li><strong>busted-luamqttt.fake_broker5</strong></li>
+  <li><a href="../modules/busted-luamqttt.real_broker.html">busted-luamqttt.real_broker</a></li>
+</ul>
+<h2>Topics</h2>
+<ul class="">
+  <li><a href="../topics/01-introduction.md.html">Introduction</a></li>
+  <li><a href="../topics/02-fake-vs-real-broker.md.html">Fake vs. real broker</a></li>
+  <li><a href="../topics/03-fake-broker-v4-vs-v5.md.html">Fake broker: v3.1.1 vs v5.0</a></li>
+  <li><a href="../topics/04-future-work.md.html">Future work</a></li>
+  <li><a href="../topics/CHANGELOG.md.html">CHANGELOG</a></li>
+  <li><a href="../topics/LICENSE.md.html">MIT License</a></li>
+</ul>
+<h2>Examples</h2>
+<ul class="nowrap">
+  <li><a href="../examples/fake_broker4_pubsub_spec.lua.html">fake_broker4_pubsub_spec.lua</a></li>
+  <li><a href="../examples/fake_broker5_pubsub_spec.lua.html">fake_broker5_pubsub_spec.lua</a></li>
+  <li><a href="../examples/real_broker_pubsub_spec.lua.html">real_broker_pubsub_spec.lua</a></li>
+</ul>
+
+</div>
+
+<div id="content">
+
+<h1>Module <code>busted-luamqttt.fake_broker5</code></h1>
+<p>In-process, network-free fake MQTT v5.0 broker.</p>
+<p> The MQTT v5.0 counterpart to <a href="../modules/busted-luamqttt.fake_broker4.html">fake_broker4</a> — same purpose (drive
+ multi-client pub/sub tests with no real broker, no network, no
+ hand-scripted byte sequences), but speaking the v5.0 wire format via
+ <code>mqtt.protocol5</code> instead of <code>mqtt.protocol4</code>. See
+ <a href="../topics/03-fake-broker-v4-vs-v5.md.html">fake broker: v3.1.1 vs v5.0</a>
+ for what's different and why, and
+ <a href="../topics/02-fake-vs-real-broker.md.html">fake vs. real broker</a> for how
+ the fake brokers work in general.</p>
+
+<p> Properties on packets that carry them are encoded/decoded correctly, but
+ not interpreted — this broker doesn't implement any v5-only <em>semantics</em>
+ (session expiry, topic aliases, shared subscriptions, enhanced
+ authentication). A <code>PUBLISH</code>'s <code>properties</code>/<code>user_properties</code> are passed
+ through unexamined to every matching subscriber, same as its payload;
+ that is the only place properties have any test-visible effect here.
+ Reason codes are success-only on the happy path, plus the same failure
+ cases <a href="../modules/busted-luamqttt.fake_broker4.html">fake_broker4</a> already detects (malformed packet, unsupported
+ packet type) -- see
+ <a href="../topics/03-fake-broker-v4-vs-v5.md.html">fake broker: v3.1.1 vs v5.0</a>
+ for the full list of what's deliberately out of scope.</p>
+    <h3>Info:</h3>
+    <ul>
+        <li><strong>Copyright</strong>: Copyright (c) 2026-2026 Thijs Schreijer</li>
+        <li><strong>License</strong>: MIT, see <a href="../topics/LICENSE.md.html#">LICENSE.md</a>.</li>
+        <li><strong>Author</strong>: Thijs Schreijer</li>
+    </ul>
+
+
+<h2><a href="#Functions">Functions</a></h2>
+<table class="function_list">
+	<tr>
+	<td class="name" nowrap><a href="#FakeBroker5.new">FakeBroker5.new ()</a></td>
+	<td class="summary">Create a new fake broker.</td>
+	</tr>
+	<tr>
+	<td class="name" nowrap><a href="#FakeBroker5:connector">FakeBroker5:connector ()</a></td>
+	<td class="summary">Create a connector prototype bound to this broker, to use as the
+ <a href="../modules/busted-luamqttt.fake_broker5.html#FakeBroker5:connector">connector</a> option when constructing an <code>mqtt.client</code>.</td>
+	</tr>
+	<tr>
+	<td class="name" nowrap><a href="#FakeBroker5:disconnect">FakeBroker5:disconnect (client_id)</a></td>
+	<td class="summary">Test-control hook: simulate the broker dropping one specific client's
+ connection (e.g.</td>
+	</tr>
+	<tr>
+	<td class="name" nowrap><a href="#FakeBroker5:stop">FakeBroker5:stop ()</a></td>
+	<td class="summary">Stop the broker: forcibly disconnects every currently connected client.</td>
+	</tr>
+</table>
+
+<br/>
+<br/>
+
+
+    <h2 class="section-header "><a name="Functions"></a>Functions</h2>
+
+    <dl class="function">
+    <dt>
+    <a name = "FakeBroker5.new"></a>
+    <strong>FakeBroker5.new ()</strong>
+    </dt>
+    <dd>
+    Create a new fake broker.
+
+
+
+    <h3>Returns:</h3>
+    <ol>
+
+           <span class="types"><span class="type">FakeBroker5</span></span>
+
+
+
+    </ol>
+
+
+
+    <h3>Usage:</h3>
+    <ul>
+        <pre class="example"><span class="keyword">local</span> FakeBroker5 = <span class="global">require</span>(<span class="string">"busted-luamqttt.fake_broker5"</span>)
+<span class="keyword">local</span> broker = FakeBroker5.<span class="function-name">new</span>()</pre>
+    </ul>
+
+</dd>
+    <dt>
+    <a name = "FakeBroker5:connector"></a>
+    <strong>FakeBroker5:connector ()</strong>
+    </dt>
+    <dd>
+    Create a connector prototype bound to this broker, to use as the
+ <a href="../modules/busted-luamqttt.fake_broker5.html#FakeBroker5:connector">connector</a> option when constructing an <code>mqtt.client</code>.  Any number of
+ clients built with the same returned prototype land on this one broker
+ instance, which is what makes multi-client pub/sub scenarios testable.
+ The client must be constructed with <code>version = 5</code> for the wire format to
+ match this broker's.
+
+
+
+    <h3>Returns:</h3>
+    <ol>
+
+           <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.6">table</a></span>
+        a connector prototype; see <code>mqtt.connector</code> for the
+ interface it implements.
+    </ol>
+
+
+
+    <h3>Usage:</h3>
+    <ul>
+        <pre class="example"><span class="keyword">local</span> FakeBroker5 = <span class="global">require</span>(<span class="string">"busted-luamqttt.fake_broker5"</span>)
+<span class="keyword">local</span> broker = FakeBroker5.<span class="function-name">new</span>()
+<span class="keyword">local</span> client_a = mqtt.<span class="function-name">client</span>{
+  id = <span class="string">"A"</span>, uri = <span class="string">"fake"</span>, version = <span class="number">5</span>, connector = broker:<span class="function-name">connector</span>(),
+}
+<span class="keyword">local</span> client_b = mqtt.<span class="function-name">client</span>{
+  id = <span class="string">"B"</span>, uri = <span class="string">"fake"</span>, version = <span class="number">5</span>, connector = broker:<span class="function-name">connector</span>(),
+}</pre>
+    </ul>
+
+</dd>
+    <dt>
+    <a name = "FakeBroker5:disconnect"></a>
+    <strong>FakeBroker5:disconnect (client_id)</strong>
+    </dt>
+    <dd>
+    Test-control hook: simulate the broker dropping one specific client's
+ connection (e.g.  to test reconnect behaviour), identified by the MQTT
+ client id it connected with. The client's next <code>receive()</code> call reports
+ its connection as closed, exactly as on a real broker-initiated drop.
+
+
+    <h3>Parameters:</h3>
+    <ul>
+        <li><span class="parameter">client_id</span>
+            <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.4">string</a></span>
+         the <code>id</code> the client connected with
+        </li>
+    </ul>
+
+    <h3>Returns:</h3>
+    <ol>
+
+           <span class="types"><span class="type">boolean</span></span>
+        true if a matching, still-connected client was found and
+ disconnected; false if none was
+    </ol>
+
+
+
+
+</dd>
+    <dt>
+    <a name = "FakeBroker5:stop"></a>
+    <strong>FakeBroker5:stop ()</strong>
+    </dt>
+    <dd>
+    Stop the broker: forcibly disconnects every currently connected client.
+ Mainly useful for test teardown. Safe to call on an already-stopped broker.
+
+
+
+
+
+
+
+</dd>
+</dl>
+
+
+</div> <!-- id="content" -->
+</div> <!-- id="main" -->
+<div id="about">
+<i>generated by <a href="http://github.com/lunarmodules/ldoc">LDoc 1.5.0</a></i>
+</div> <!-- id="about" -->
+</div> <!-- id="container" -->
+</body>
+</html>

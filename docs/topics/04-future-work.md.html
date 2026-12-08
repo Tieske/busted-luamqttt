@@ -1,0 +1,315 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<head>
+    <title>busted-luamqttt docs</title>
+    <link rel="stylesheet" href="../ldoc.css" type="text/css" />
+</head>
+<body>
+
+<div id="container">
+
+<div id="product">
+	<div id="product_logo"></div>
+	<div id="product_name"><big><b></b></big></div>
+	<div id="product_description"></div>
+</div> <!-- id="product" -->
+
+
+<div id="main">
+
+
+<!-- Menu -->
+
+<div id="navigation">
+<br/>
+<h1>busted-luamqttt</h1>
+
+
+<ul>
+  <li><a href="../index.html">Index</a></li>
+</ul>
+
+<h2>Contents</h2>
+<ul>
+<li><a href="#QoS_2">QoS 2 </a></li>
+<li><a href="#Persistent_sessions">Persistent sessions </a></li>
+<li><a href="#Retained_messages">Retained messages </a></li>
+<li><a href="#The__will__message">The `will` message </a></li>
+<li><a href="#Authentication_checks">Authentication checks </a></li>
+<li><a href="#AUTH__enhanced_authentication_">AUTH (enhanced authentication) </a></li>
+<li><a href="#Topic_aliases">Topic aliases </a></li>
+<li><a href="#Shared_subscriptions">Shared subscriptions </a></li>
+</ul>
+
+
+<h2>Topics</h2>
+<ul class="">
+  <li><a href="../topics/01-introduction.md.html">Introduction</a></li>
+  <li><a href="../topics/02-fake-vs-real-broker.md.html">Fake vs. real broker</a></li>
+  <li><a href="../topics/03-fake-broker-v4-vs-v5.md.html">Fake broker: v3.1.1 vs v5.0</a></li>
+  <li><strong>Future work</strong></li>
+  <li><a href="../topics/CHANGELOG.md.html">CHANGELOG</a></li>
+  <li><a href="../topics/LICENSE.md.html">MIT License</a></li>
+</ul>
+<h2>Modules</h2>
+<ul class="nowrap">
+  <li><a href="../modules/busted-luamqttt.html">busted-luamqttt</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker4.html">busted-luamqttt.fake_broker4</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker5.html">busted-luamqttt.fake_broker5</a></li>
+  <li><a href="../modules/busted-luamqttt.real_broker.html">busted-luamqttt.real_broker</a></li>
+</ul>
+<h2>Examples</h2>
+<ul class="nowrap">
+  <li><a href="../examples/fake_broker4_pubsub_spec.lua.html">fake_broker4_pubsub_spec.lua</a></li>
+  <li><a href="../examples/fake_broker5_pubsub_spec.lua.html">fake_broker5_pubsub_spec.lua</a></li>
+  <li><a href="../examples/real_broker_pubsub_spec.lua.html">real_broker_pubsub_spec.lua</a></li>
+</ul>
+
+</div>
+
+<div id="content">
+
+
+<h1>Future work</h1>
+
+<p>Optional backlog for <code>FakeBroker4</code>/<code>FakeBroker5</code> — not a roadmap, just
+things they deliberately don't do today (see
+<a href="02-fake-vs-real-broker.md.html#Limitations">Fake vs. real broker</a> and
+<a href="03-fake-broker-v4-vs-v5.md.html">fake broker: v3.1.1 vs v5.0</a>), written up
+in enough detail that an agent or contributor picking one up later doesn't
+have to re-derive the context first. Each item is self-contained: read its
+own section, not the others, to start.</p>
+
+<p>None of these are implemented in either fake broker today, so none are
+planned unless a concrete test need shows up. If one does, <code>RealBroker</code>
+already covers it today (a real <code>eclipse-mosquitto</code> speaks all of this);
+only reach for implementing it in a fake broker if the slowness or
+container dependency of the real one actually becomes a problem for that
+test.</p>
+
+<p><a name="QoS_2"></a></p>
+<h2>QoS 2</h2>
+
+<p><strong>Problem</strong>: <code>FakeBroker4</code>/<code>FakeBroker5</code> only implement QoS 0 delivery
+semantics. <code>_route_publish</code> (<code>src/busted-luamqttt/fake_broker4.lua</code>,
+mirrored in <code>fake_broker5.lua</code>) hardcodes <code>qos = 0</code> on every delivered
+PUBLISH regardless of the subscriber's granted QoS, and <code>_handle</code>'s PUBLISH
+branch only ever sends a PUBACK (QoS 1 acknowledgement) — never the
+PUBREC/PUBREL/PUBCOMP exchange QoS 2 requires.</p>
+
+<p><strong>Why it might matter</strong>: a test that needs to verify QoS-2-specific
+behaviour in the code under test (e.g. exactly-once delivery guarantees,
+duplicate suppression) can't exercise that against either fake broker
+today.</p>
+
+<p><strong>Suggested approach</strong>: QoS 2 is a 4-packet handshake per message
+(PUBLISH → PUBREC → PUBREL → PUBCOMP) with message-id-keyed state on both
+sides. The broker side needs to track, per connection, which packet ids are
+mid-handshake and reject/ignore out-of-order PUBREL. Both <code>mqtt.protocol4</code>
+and <code>mqtt.protocol5</code> already encode/decode PUBREC/PUBREL/PUBCOMP (it's
+bidirectional, see the modules' docstrings), so no protocol work is
+needed — only the broker-side state machine in <code>_handle</code>, once per module.</p>
+
+<p><strong>Open questions</strong>: does <code>_route_publish</code> need to downgrade a QoS 2 publish
+to whatever QoS each individual subscriber granted (a real broker does
+this per-subscriber), or is matching the publisher's QoS on every delivery
+good enough for the tests that would use this?</p>
+
+<p><a name="Persistent_sessions"></a></p>
+<h2>Persistent sessions</h2>
+
+<p><strong>Problem</strong>: every CONNECT gets <code>sp = false</code> (session present) hardcoded in
+<code>_handle</code>'s CONNACK reply, and a connection's <code>subscriptions</code> table always
+starts empty in <code>connector:connect()</code>. There is no concept of a client id
+surviving across a disconnect/reconnect, and <code>clean</code>/<code>clean=false</code> from the
+client's CONNECT packet is parsed by luamqtt but never read by the broker.</p>
+
+<p><strong>Why it might matter</strong>: testing reconnect logic that relies on the broker
+resuming prior subscriptions (<code>clean=false</code>) rather than starting fresh —
+e.g. a device that expects to keep receiving messages published while it
+was briefly disconnected, without re-subscribing.</p>
+
+<p><strong>Suggested approach</strong>: keyed by <code>client_id</code> (not by connection object,
+since the whole point is surviving the old connection's death), the broker
+needs a session store: <code>{ [client_id] = { subscriptions = {...} } }</code>, kept
+on <code>FakeBroker4</code>/<code>FakeBroker5</code> itself rather than per-connection. On
+CONNECT, look up <code>packet.clean</code> (already parsed by both codecs) — if false
+and a prior session exists, restore its subscriptions and reply <code>sp = true</code>; otherwise
+start fresh and reply <code>sp = false</code>. Needs a decision on when a session
+should expire (a real broker keeps it until <code>session_expiry_interval</code>
+elapses, or forever pre-v5) — simplest for a test tool is probably
+"persists until <code>broker:stop()</code>", skipping expiry entirely.</p>
+
+<p><strong>Open questions</strong>: does this also need to queue QoS 1 messages published
+while the client was disconnected, to deliver them on reconnect? That's
+arguably a bigger, separate feature on top of just remembering
+subscriptions — worth scoping down to "subscriptions survive reconnect"
+first and seeing if a real test need asks for more.</p>
+
+<p><a name="Retained_messages"></a></p>
+<h2>Retained messages</h2>
+
+<p><strong>Problem</strong>: <code>packet.retain</code> is read and forwarded on live delivery
+(<code>_route_publish</code> passes <code>retain = packet.retain</code> through to currently
+subscribed clients), but a retained PUBLISH is never stored, and a new
+SUBSCRIBE never triggers a replay of the last retained message on a
+matching topic. <code>_handle</code>'s SUBSCRIBE branch only records the subscription
+and replies SUBACK — nothing else.</p>
+
+<p><strong>Why it might matter</strong>: testing the common MQTT pattern of a device
+publishing retained state (e.g. "online"/"offline") that a client should
+see immediately on subscribing, before any new publish happens.</p>
+
+<p><strong>Suggested approach</strong>: a <code>retained</code> table on <code>FakeBroker4</code>/<code>FakeBroker5</code> keyed by exact
+topic (<code>{ [topic] = {payload = ..., qos = ...} }</code>), written to (or cleared
+from, on an empty-payload retained publish — see MQTT v3.1.1 §3.3.1.3) by
+any PUBLISH with <code>retain = true</code>, independent of routing to live
+subscribers. On SUBSCRIBE, after sending SUBACK, iterate the retained table
+and deliver (with <code>retain = true</code> on the delivered packet, per spec) any
+entry whose topic matches the new subscription's filter, using the same
+<code>topic_matches</code> helper already used for live routing.</p>
+
+<p><strong>Open questions</strong>: none significant — this one is fairly self-contained
+and the existing <code>topic_matches</code>/<code>_deliver</code> machinery covers most of it.</p>
+
+<p><a name="The__will__message"></a></p>
+<h2>The <code>will</code> message</h2>
+
+<p><strong>Problem</strong>: <code>packet.will</code> is fully parsed by both <code>mqtt.protocol4</code> and
+<code>mqtt.protocol5</code> (topic, payload, qos, retain) but <code>_handle</code>'s CONNECT
+branch never reads it or stores it on the connection. No code path ever
+publishes it.</p>
+
+<p><strong>Why it might matter</strong>: testing that other clients get notified (via the
+will) when a device disconnects uncleanly — e.g. a "device went offline"
+dashboard update that depends on the broker publishing the will rather than
+the device cleanly disconnecting first.</p>
+
+<p><strong>Suggested approach</strong>: store <code>packet.will</code> on the connection in the
+CONNECT branch. On an <em>ungraceful</em> close only — i.e. not the existing
+client-initiated DISCONNECT path (<code>_handle</code>'s DISCONNECT branch, which
+already closes with <code>reason = nil</code> precisely because it's graceful and
+<em>shouldn't</em> trigger the will) — route the stored will through the same
+<code>_route_publish</code> used for ordinary PUBLISH packets, then proceed with the
+close. <code>FakeBroker4:disconnect()</code>/<code>FakeBroker5:disconnect()</code> (the test-control hook that simulates a
+broker-initiated drop) is the other natural trigger point, since it's
+already modelling an abnormal termination from the client's perspective.</p>
+
+<p><strong>Open questions</strong>: should a will set with <code>retain = true</code> also populate
+retained-message storage (see above) when it fires? A real broker does
+this; whether it matters here depends on whether retained-message support
+ever gets built.</p>
+
+<p><a name="Authentication_checks"></a></p>
+<h2>Authentication checks</h2>
+
+<p><strong>Problem</strong>: <code>packet.username</code>/<code>packet.password</code> are fully parsed by both
+codecs but <code>_handle</code>'s CONNECT branch ignores them — every CONNECT is
+accepted with reason code 0 regardless of credentials.</p>
+
+<p><strong>Why it might matter</strong>: testing that the code under test correctly
+handles a broker <em>rejecting</em> a connection (<code>rc = 4</code>/<code>5</code>, "bad username or
+password" / "not authorized") — for example a client's retry/backoff logic
+after an auth failure, which a trivially-always-accepting fake broker can
+never provoke.</p>
+
+<p><strong>Suggested approach</strong>: add an optional <code>credentials</code> table to
+<code>FakeBroker4.new(opts)</code>/<code>FakeBroker5.new(opts)</code> (e.g.
+<code>{ [username] = password }</code>); if provided, CONNECT checks
+<code>packet.username</code>/<code>packet.password</code> against it and replies CONNACK with a
+rejection reason code (and closes the connection, per spec — a rejected
+CONNECT is always followed by the broker closing the connection) rather
+than success on a mismatch — <code>4</code>/<code>5</code> ("bad username or password"/"not
+authorized") in v3.1.1, <code>0x86</code>/<code>0x87</code> in v5.0. If no <code>credentials</code> table is
+given, keep today's behaviour (accept everyone) so this stays opt-in and
+doesn't break any existing test.</p>
+
+<p><strong>Open questions</strong>: none significant — this is a small, additive change
+with a clear existing precedent (<code>_handle</code>'s CONNACK already supports
+arbitrary <code>rc</code> values; nothing elsewhere assumes <code>rc == 0</code>).</p>
+
+<p><a name="AUTH__enhanced_authentication_"></a></p>
+<h2>AUTH (enhanced authentication)</h2>
+
+<p><strong>Problem</strong>: <code>FakeBroker5</code> doesn't implement the MQTT v5.0 <code>AUTH</code> packet
+(<code>packet_type.AUTH = 15</code> in <code>mqtt.protocol</code>, encoded/decoded by
+<code>mqtt.protocol5</code> but with no v3.1.1 equivalent at all) — the
+re-authentication/challenge-response exchange that can extend or follow a
+CONNECT (e.g. SASL-style mechanisms). <code>_handle</code> has no AUTH branch, and
+<code>FakeBroker5.new(opts)</code> has no way to configure an auth method.</p>
+
+<p><strong>Why it might matter</strong>: only if a project using <a href="../modules/busted-luamqttt.html#">busted-luamqttt</a> actually
+needs to test client behaviour around enhanced authentication challenges.
+No current user of this library does — this is MQTT v5's least commonly
+used feature in practice.</p>
+
+<p><strong>Suggested approach</strong>: would need an <code>auth_method</code>/<code>auth_data</code> round in
+<code>_handle</code>'s CONNECT branch (a client can set <code>properties.authentication_method</code>
+on CONNECT to start the exchange) plus a new AUTH branch that can reply with
+further AUTH packets or a final CONNACK/DISCONNECT, keyed on whatever
+challenge-response scheme the test wants to simulate.</p>
+
+<p><strong>Open questions</strong>: is this worth building before a real user asks for it?
+Speculative in the same way the old blanket "MQTT v5.0" item was — worth
+confirming an actual test need first.</p>
+
+<p><a name="Topic_aliases"></a></p>
+<h2>Topic aliases</h2>
+
+<p><strong>Problem</strong>: <code>FakeBroker5</code> forwards <code>properties</code>/<code>user_properties</code>
+unexamined (see <a href="03-fake-broker-v4-vs-v5.md.html">fake broker: v3.1.1 vs v5.0</a>),
+so a PUBLISH using <code>properties.topic_alias</code> instead of a full topic string
+is passed straight to <code>_route_publish</code>'s topic-matching logic, which only
+understands literal topic strings — it has no alias table and doesn't
+resolve one back to the topic it stands for.</p>
+
+<p><strong>Why it might matter</strong>: testing a client that relies on topic aliases to
+shrink repeated PUBLISHes to the same topic (a real v5 broker and client
+negotiate aliases via <code>topic_alias_maximum</code> in CONNACK/CONNECT properties).</p>
+
+<p><strong>Suggested approach</strong>: per-connection alias table (<code>{ [alias_number] = topic }</code>),
+populated the first time a connection sends a PUBLISH with both
+<code>properties.topic_alias</code> and a real <code>topic</code>, then consulted (and the real
+<code>topic</code> substituted in before routing) on any later PUBLISH that sends only
+the alias number.</p>
+
+<p><strong>Open questions</strong>: does <code>_route_publish</code> also need to send aliased
+PUBLISHes back out to subscribers (the broker-to-client direction has its
+own, independently-negotiated alias table), or is resolving the
+client-to-broker direction enough for the tests that would use this?</p>
+
+<p><a name="Shared_subscriptions"></a></p>
+<h2>Shared subscriptions</h2>
+
+<p><strong>Problem</strong>: <code>FakeBroker5</code>'s <code>topic_matches</code> has no concept of the
+<code>$share/&lt;group&gt;/&lt;filter&gt;</code> syntax MQTT v5.0 shared subscriptions use — a
+SUBSCRIBE with a <code>$share/...</code> filter would be treated as a literal (and
+unmatchable, since real PUBLISHes never start with <code>$share/</code>) topic filter
+rather than being parsed into a group name and a real filter.</p>
+
+<p><strong>Why it might matter</strong>: testing load-balancing behaviour across multiple
+consumers of the same queue-like subscription — a pattern more common in
+server-side MQTT consumers than device clients, which is most of what this
+library's existing tests target.</p>
+
+<p><strong>Suggested approach</strong>: parse <code>$share/&lt;group&gt;/&lt;filter&gt;</code> on SUBSCRIBE,
+group connections sharing the same <code>(group, filter)</code> pair, and round-robin
+(or pick any one) a matching connection per PUBLISH within a group instead
+of delivering to every member the way an ordinary subscription does.</p>
+
+<p><strong>Open questions</strong>: what distribution policy is worth simulating — real
+brokers aren't required to guarantee round-robin, so even "pick one
+arbitrarily" might be enough for most tests; worth confirming what the
+actual test need is before picking a policy to hardcode.</p>
+
+
+</div> <!-- id="content" -->
+</div> <!-- id="main" -->
+<div id="about">
+<i>generated by <a href="http://github.com/lunarmodules/ldoc">LDoc 1.5.0</a></i>
+</div> <!-- id="about" -->
+</div> <!-- id="container" -->
+</body>
+</html>

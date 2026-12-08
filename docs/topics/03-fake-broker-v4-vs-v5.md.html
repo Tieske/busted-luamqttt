@@ -1,0 +1,166 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<head>
+    <title>busted-luamqttt docs</title>
+    <link rel="stylesheet" href="../ldoc.css" type="text/css" />
+</head>
+<body>
+
+<div id="container">
+
+<div id="product">
+	<div id="product_logo"></div>
+	<div id="product_name"><big><b></b></big></div>
+	<div id="product_description"></div>
+</div> <!-- id="product" -->
+
+
+<div id="main">
+
+
+<!-- Menu -->
+
+<div id="navigation">
+<br/>
+<h1>busted-luamqttt</h1>
+
+
+<ul>
+  <li><a href="../index.html">Index</a></li>
+</ul>
+
+<h2>Contents</h2>
+<ul>
+<li><a href="#What__FakeBroker5__adds">What `FakeBroker5` adds </a></li>
+<li><a href="#Narrow_reason_codes__a_deliberate_scope_decision_">Narrow reason codes (a deliberate scope decision) </a></li>
+<li><a href="#What_s_still_out_of_scope_in__FakeBroker5_">What's still out of scope in `FakeBroker5` </a></li>
+</ul>
+
+
+<h2>Topics</h2>
+<ul class="">
+  <li><a href="../topics/01-introduction.md.html">Introduction</a></li>
+  <li><a href="../topics/02-fake-vs-real-broker.md.html">Fake vs. real broker</a></li>
+  <li><strong>Fake broker: v3.1.1 vs v5.0</strong></li>
+  <li><a href="../topics/04-future-work.md.html">Future work</a></li>
+  <li><a href="../topics/CHANGELOG.md.html">CHANGELOG</a></li>
+  <li><a href="../topics/LICENSE.md.html">MIT License</a></li>
+</ul>
+<h2>Modules</h2>
+<ul class="nowrap">
+  <li><a href="../modules/busted-luamqttt.html">busted-luamqttt</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker4.html">busted-luamqttt.fake_broker4</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker5.html">busted-luamqttt.fake_broker5</a></li>
+  <li><a href="../modules/busted-luamqttt.real_broker.html">busted-luamqttt.real_broker</a></li>
+</ul>
+<h2>Examples</h2>
+<ul class="nowrap">
+  <li><a href="../examples/fake_broker4_pubsub_spec.lua.html">fake_broker4_pubsub_spec.lua</a></li>
+  <li><a href="../examples/fake_broker5_pubsub_spec.lua.html">fake_broker5_pubsub_spec.lua</a></li>
+  <li><a href="../examples/real_broker_pubsub_spec.lua.html">real_broker_pubsub_spec.lua</a></li>
+</ul>
+
+</div>
+
+<div id="content">
+
+
+<h1>Fake broker: v3.1.1 vs v5.0</h1>
+
+<p>There are two fake brokers, one per MQTT protocol version. Pick whichever
+matches the <code>version</code> your client under test is configured with —
+<code>FakeBroker4</code> for a client using <code>mqtt.protocol4</code> (the default,
+<code>version = 4</code> or unset), <code>FakeBroker5</code> for one using <code>version = 5</code>. A test
+suite that needs to cover both can run the same scenario against each, the
+way <code>spec/03-conformance_spec.lua</code> and <code>spec/05-conformance_v5_spec.lua</code> do
+for the real broker.</p>
+
+
+<pre>
+<span class="keyword">local</span> FakeBroker5 = <span class="global">require</span> <span class="string">"busted-luamqttt.fake_broker5"</span>
+
+<span class="keyword">local</span> broker = FakeBroker5.<span class="function-name">new</span>()
+<span class="keyword">local</span> client = mqtt.<span class="function-name">client</span>{
+  id = <span class="string">"my-client"</span>,
+  uri = <span class="string">"fake-broker"</span>, <span class="comment">-- ignored; the fake broker doesn't use it
+</span>  version = <span class="number">5</span>,
+  clean = <span class="keyword">true</span>,
+  connector = broker:<span class="function-name">connector</span>(),
+}
+mqtt_loop.<span class="function-name">add</span>(client)
+<span class="comment">-- ... subscribe, publish, assert ...
+</span>broker:<span class="function-name">stop</span>()
+</pre>
+
+
+<p>Everything <a href="02-fake-vs-real-broker.md.html">Fake vs. real broker</a> says
+about <code>FakeBroker4</code> — connectors, <code>disconnect()</code>, pub/sub routing, wildcard
+matching, what's out of scope (QoS 2, persistent sessions, retained
+messages, the <code>will</code> message, authentication) — applies equally to
+<code>FakeBroker5</code>. This page covers only what differs between the two.</p>
+
+<p><a name="What__FakeBroker5__adds"></a></p>
+<h2>What <code>FakeBroker5</code> adds</h2>
+
+<ul>
+    <li><strong>Reason codes.</strong> CONNACK, SUBACK, UNSUBACK and PUBACK all carry a
+    <code>rc</code> reason code, as MQTT v5.0 requires (v3.1.1's PUBACK has no <code>rc</code> at
+    all, and its UNSUBACK has no payload at all). <code>FakeBroker5</code> always
+    replies with the success code for each — <code>0x00</code> on CONNACK/PUBACK/UNSUBACK,
+    and the granted-QoS value (<code>0x00</code>/<code>0x01</code>/<code>0x02</code>, which double as the v5
+    success reason codes) on SUBACK. It never generates a failure reason
+    code for anything — see "Narrow reason codes" below.</li>
+    <li><strong>Properties and user properties.</strong> <code>args.properties</code> and
+    <code>args.user_properties</code> on a PUBLISH are forwarded to subscribers
+    unexamined — <code>FakeBroker5</code> doesn't read, validate or act on any
+    property's content (e.g. <code>content_type</code>, <code>response_topic</code>,
+    <code>correlation_data</code>, <code>message_expiry_interval</code>). It's a pass-through, not
+    an implementation of what any property means.</li>
+</ul>
+
+<p><a name="Narrow_reason_codes__a_deliberate_scope_decision_"></a></p>
+<h2>Narrow reason codes (a deliberate scope decision)</h2>
+
+<p><code>FakeBroker5</code> only ever replies with the success reason code on every
+packet type — it never rejects a CONNECT, SUBSCRIBE, UNSUBSCRIBE or
+PUBLISH with a failure code. This was a deliberate choice (made while
+grilling the design for v5.0 support, not an oversight): the fake broker's
+whole purpose is fast, happy-path pub/sub testing, and a comprehensive
+reason-code matrix would be a large surface area with very little of it
+actually exercised by real tests. Reach for <code>RealBroker</code> for a test that
+needs to see a specific rejection reason code.</p>
+
+<h3>Known real-broker divergence: PUBACK <code>0x10</code></h3>
+
+<p>A real MQTT v5.0 broker (e.g. Mosquitto) PUBACKs a QoS ≥ 1 publish with
+reason code <code>0x10</code> ("No matching subscribers") instead of <code>0x00</code>
+("Success") when nobody is currently subscribed to the published topic —
+this is correct, specified behaviour, not a bug. <code>FakeBroker5</code> always
+replies <code>0x00</code> regardless of whether a subscriber exists, since
+implementing subscriber-presence tracking for PUBACK purposes would be new
+scope beyond pass-through routing. A test that needs both brokers to agree
+should publish only after a subscriber exists (see
+<code>spec/05-conformance_v5_spec.lua</code>'s PUBACK scenario for exactly this
+pattern) rather than relying on the no-subscriber case, where the two
+brokers disagree.</p>
+
+<p><a name="What_s_still_out_of_scope_in__FakeBroker5_"></a></p>
+<h2>What's still out of scope in <code>FakeBroker5</code></h2>
+
+<p>On top of everything <code>FakeBroker4</code> already leaves out, <code>FakeBroker5</code> also
+doesn't implement <code>AUTH</code> (enhanced authentication), topic aliases, or
+shared subscriptions (<code>$share/...</code>) — see
+<a href="04-future-work.md.html">Future work</a> for notes on each, if a real test
+need for one shows up.</p>
+
+
+</div> <!-- id="content" -->
+</div> <!-- id="main" -->
+<div id="about">
+<i>generated by <a href="http://github.com/lunarmodules/ldoc">LDoc 1.5.0</a></i>
+</div> <!-- id="about" -->
+</div> <!-- id="container" -->
+</body>
+</html>

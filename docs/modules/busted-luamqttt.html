@@ -36,21 +36,24 @@
 <h2>Modules</h2>
 <ul class="nowrap">
   <li><strong>busted-luamqttt</strong></li>
-</ul>
-<h2>Scripts</h2>
-<ul class="nowrap">
-  <li><strong>busted-luamqttt</strong></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker4.html">busted-luamqttt.fake_broker4</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker5.html">busted-luamqttt.fake_broker5</a></li>
+  <li><a href="../modules/busted-luamqttt.real_broker.html">busted-luamqttt.real_broker</a></li>
 </ul>
 <h2>Topics</h2>
 <ul class="">
-  <li><a href="../topics/01-introduction.md.html">1. Introduction</a></li>
-  <li><a href="../topics/02-advanced.md.html">2. Advanced topic</a></li>
+  <li><a href="../topics/01-introduction.md.html">Introduction</a></li>
+  <li><a href="../topics/02-fake-vs-real-broker.md.html">Fake vs. real broker</a></li>
+  <li><a href="../topics/03-fake-broker-v4-vs-v5.md.html">Fake broker: v3.1.1 vs v5.0</a></li>
+  <li><a href="../topics/04-future-work.md.html">Future work</a></li>
   <li><a href="../topics/CHANGELOG.md.html">CHANGELOG</a></li>
   <li><a href="../topics/LICENSE.md.html">MIT License</a></li>
 </ul>
 <h2>Examples</h2>
 <ul class="nowrap">
-  <li><a href="../examples/example1.lua.html">example1.lua</a></li>
+  <li><a href="../examples/fake_broker4_pubsub_spec.lua.html">fake_broker4_pubsub_spec.lua</a></li>
+  <li><a href="../examples/fake_broker5_pubsub_spec.lua.html">fake_broker5_pubsub_spec.lua</a></li>
+  <li><a href="../examples/real_broker_pubsub_spec.lua.html">real_broker_pubsub_spec.lua</a></li>
 </ul>
 
 </div>
@@ -58,8 +61,29 @@
 <div id="content">
 
 <h1>Module <code>busted-luamqttt</code></h1>
-<p>This module does something.</p>
-<p> Explain some basics, or the design.</p>
+<p>busted-luamqttt — test tools for developing LuaMQTTT driven Lua applications.</p>
+<p> Testing MQTT-driven code usually means standing up a real broker for
+ every test run, or hand-rolling a stub for luamqtt's wire protocol
+ yourself. This library removes both costs:</p>
+
+<ul>
+    <li><a href="../modules/busted-luamqttt.fake_broker4.html#">busted-luamqttt.fake_broker4</a>: an in-process fake MQTT v3.1.1 broker, so
+    multi-client pub/sub tests run instantly, with zero network.</li>
+    <li><a href="../modules/busted-luamqttt.fake_broker5.html#">busted-luamqttt.fake_broker5</a>: the same, for MQTT v5.0.</li>
+    <li><a href="../modules/busted-luamqttt.real_broker.html#">busted-luamqttt.real_broker</a>: a one-line local broker (docker/podman),
+    for the handful of tests that should still run against the real thing
+    (works with either protocol version, see <code>real_broker</code>'s own docs).</li>
+</ul>
+
+<p> See the <a href="../topics/01-introduction.md.html">introduction</a> for more,
+ <a href="../topics/02-fake-vs-real-broker.md.html">fake vs. real broker</a> for how
+ the fake brokers work and their limitations, and
+ <a href="../topics/03-fake-broker-v4-vs-v5.md.html">fake broker: v3.1.1 vs v5.0</a>
+ for which one to use.</p>
+
+<p> Depends on <code>busted-copas</code>: tests using either module must run under it
+ (configure <code>lua = &quot;busted-copas&quot;</code> in your <code>.busted</code> file), since both
+ modules yield into a real Copas loop.</p>
     <h3>Info:</h3>
     <ul>
         <li><strong>Copyright</strong>: Copyright (c) 2026-2026 Thijs Schreijer</li>

@@ -33,28 +33,34 @@
 
 <h2>Contents</h2>
 <ul>
-<li><a href="#1_1_Paragraph">1.1 Paragraph </a></li>
+<li><a href="#Installation">Installation </a></li>
+<li><a href="#Setup">Setup </a></li>
+<li><a href="#Fake_vs__real_broker">Fake vs. real broker </a></li>
+<li><a href="#Compatibility">Compatibility </a></li>
 </ul>
 
 
 <h2>Topics</h2>
 <ul class="">
-  <li><strong>1. Introduction</strong></li>
-  <li><a href="../topics/02-advanced.md.html">2. Advanced topic</a></li>
+  <li><strong>Introduction</strong></li>
+  <li><a href="../topics/02-fake-vs-real-broker.md.html">Fake vs. real broker</a></li>
+  <li><a href="../topics/03-fake-broker-v4-vs-v5.md.html">Fake broker: v3.1.1 vs v5.0</a></li>
+  <li><a href="../topics/04-future-work.md.html">Future work</a></li>
   <li><a href="../topics/CHANGELOG.md.html">CHANGELOG</a></li>
   <li><a href="../topics/LICENSE.md.html">MIT License</a></li>
 </ul>
 <h2>Modules</h2>
 <ul class="nowrap">
   <li><a href="../modules/busted-luamqttt.html">busted-luamqttt</a></li>
-</ul>
-<h2>Scripts</h2>
-<ul class="nowrap">
-  <li><a href="../scripts/busted-luamqttt.html">busted-luamqttt</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker4.html">busted-luamqttt.fake_broker4</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker5.html">busted-luamqttt.fake_broker5</a></li>
+  <li><a href="../modules/busted-luamqttt.real_broker.html">busted-luamqttt.real_broker</a></li>
 </ul>
 <h2>Examples</h2>
 <ul class="nowrap">
-  <li><a href="../examples/example1.lua.html">example1.lua</a></li>
+  <li><a href="../examples/fake_broker4_pubsub_spec.lua.html">fake_broker4_pubsub_spec.lua</a></li>
+  <li><a href="../examples/fake_broker5_pubsub_spec.lua.html">fake_broker5_pubsub_spec.lua</a></li>
+  <li><a href="../examples/real_broker_pubsub_spec.lua.html">real_broker_pubsub_spec.lua</a></li>
 </ul>
 
 </div>
@@ -62,10 +68,83 @@
 <div id="content">
 
 
-<h1>1. Introduction</h1>
+<h1>Introduction</h1>
 
-<p><a name="1_1_Paragraph"></a></p>
-<h2>1.1 Paragraph</h2>
+<p>Testing code that talks MQTT usually forces a choice: stand up a real
+broker for every test run (slow, flaky, needs cleanup), or hand-roll a stub
+for luamqtt's wire protocol yourself. <a href="../modules/busted-luamqttt.html#">busted-luamqttt</a> removes both costs
+— a fake broker for fast, network-free multi-client pub/sub tests, or a
+real local one for the few scenarios that should run against the genuine
+article.</p>
+
+<p>See the included examples:
+<a href="../examples/fake_broker4_pubsub_spec.lua.html">fake broker, v3.1.1</a>,
+<a href="../examples/fake_broker5_pubsub_spec.lua.html">fake broker, v5.0</a>,
+<a href="../examples/real_broker_pubsub_spec.lua.html">real broker</a>.</p>
+
+<p><a name="Installation"></a></p>
+<h2>Installation</h2>
+
+
+<pre>
+luarocks install busted-luamqttt
+</pre>
+
+<p><a name="Setup"></a></p>
+<h2>Setup</h2>
+
+<p><a href="../modules/busted-luamqttt.html#">busted-luamqttt</a> depends on
+<a href="https://github.com/Tieske/busted-copas"><code>busted-copas</code></a>: both brokers
+yield into a real Copas loop, so your tests need to run inside one. Add a
+single line to your project's <code>.busted</code> file:</p>
+
+
+<pre>
+<span class="comment">-- .busted
+</span><span class="keyword">return</span> {
+  default = {
+    lua = <span class="string">"busted-copas"</span>,
+    <span class="comment">-- ...your other settings stay as they were
+</span>  },
+}
+</pre>
+
+
+<p>From here on, run your tests exactly as before:</p>
+
+
+<pre>
+busted
+</pre>
+
+<p><a name="Fake_vs__real_broker"></a></p>
+<h2>Fake vs. real broker</h2>
+
+<ul>
+    <li><code>FakeBroker4</code> / <code>FakeBroker5</code> — an in-process broker, for everyday pub/sub
+    tests. Nothing touches the network; a test suite with dozens of these
+    runs in milliseconds.</li>
+    <li><code>RealBroker</code> — a local <code>docker</code>/<code>podman</code> container, for the smaller set
+    of tests that should be checked against a genuine broker.</li>
+</ul>
+
+<p>See <a href="02-fake-vs-real-broker.md.html">Fake vs. real broker</a> for how to pick
+between a fake and a real broker, usage snippets, and their respective
+limitations; see
+<a href="03-fake-broker-v4-vs-v5.md.html">fake broker: v3.1.1 vs v5.0</a> for which
+protocol version's fake broker to use.</p>
+
+<p><a name="Compatibility"></a></p>
+<h2>Compatibility</h2>
+
+<ul>
+    <li>Lua 5.2 – 5.5</li>
+    <li>Copas >= 4.12.0</li>
+    <li>busted-copas >= 0.1.0</li>
+</ul>
+
+<p>Lua 5.1 and LuaJIT are not supported, matching <code>busted-copas</code>'s own floor —
+see its docs for why.</p>
 
 
 </div> <!-- id="content" -->

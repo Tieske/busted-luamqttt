@@ -33,21 +33,24 @@
 <h2>Modules</h2>
 <ul class="nowrap">
   <li><a href="modules/busted-luamqttt.html">busted-luamqttt</a></li>
-</ul>
-<h2>Scripts</h2>
-<ul class="nowrap">
-  <li><a href="scripts/busted-luamqttt.html">busted-luamqttt</a></li>
+  <li><a href="modules/busted-luamqttt.fake_broker4.html">busted-luamqttt.fake_broker4</a></li>
+  <li><a href="modules/busted-luamqttt.fake_broker5.html">busted-luamqttt.fake_broker5</a></li>
+  <li><a href="modules/busted-luamqttt.real_broker.html">busted-luamqttt.real_broker</a></li>
 </ul>
 <h2>Topics</h2>
 <ul class="">
-  <li><a href="topics/01-introduction.md.html">1. Introduction</a></li>
-  <li><a href="topics/02-advanced.md.html">2. Advanced topic</a></li>
+  <li><a href="topics/01-introduction.md.html">Introduction</a></li>
+  <li><a href="topics/02-fake-vs-real-broker.md.html">Fake vs. real broker</a></li>
+  <li><a href="topics/03-fake-broker-v4-vs-v5.md.html">Fake broker: v3.1.1 vs v5.0</a></li>
+  <li><a href="topics/04-future-work.md.html">Future work</a></li>
   <li><a href="topics/CHANGELOG.md.html">CHANGELOG</a></li>
   <li><a href="topics/LICENSE.md.html">MIT License</a></li>
 </ul>
 <h2>Examples</h2>
 <ul class="nowrap">
-  <li><a href="examples/example1.lua.html">example1.lua</a></li>
+  <li><a href="examples/fake_broker4_pubsub_spec.lua.html">fake_broker4_pubsub_spec.lua</a></li>
+  <li><a href="examples/fake_broker5_pubsub_spec.lua.html">fake_broker5_pubsub_spec.lua</a></li>
+  <li><a href="examples/real_broker_pubsub_spec.lua.html">real_broker_pubsub_spec.lua</a></li>
 </ul>
 
 </div>
@@ -61,14 +64,19 @@
 <table class="module_list">
 	<tr>
 		<td class="name" nowrap><a href="modules/busted-luamqttt.html">busted-luamqttt</a></td>
-		<td class="summary">This module does something.</td>
+		<td class="summary">busted-luamqttt — test tools for developing LuaMQTTT driven Lua applications.</td>
 	</tr>
-</table>
-<h2>Scripts</h2>
-<table class="module_list">
 	<tr>
-		<td class="name" nowrap><a href="scripts/busted-luamqttt.html">busted-luamqttt</a></td>
-		<td class="summary">CLI application.</td>
+		<td class="name" nowrap><a href="modules/busted-luamqttt.fake_broker4.html">busted-luamqttt.fake_broker4</a></td>
+		<td class="summary">In-process, network-free fake MQTT v3.1.1 broker.</td>
+	</tr>
+	<tr>
+		<td class="name" nowrap><a href="modules/busted-luamqttt.fake_broker5.html">busted-luamqttt.fake_broker5</a></td>
+		<td class="summary">In-process, network-free fake MQTT v5.0 broker.</td>
+	</tr>
+	<tr>
+		<td class="name" nowrap><a href="modules/busted-luamqttt.real_broker.html">busted-luamqttt.real_broker</a></td>
+		<td class="summary">Locally-managed, real MQTT broker, for tests that need one.</td>
 	</tr>
 </table>
 <h2>Topics</h2>
@@ -78,7 +86,15 @@
 		<td class="summary"></td>
 	</tr>
 	<tr>
-		<td class="name" nowrap><a href="topics/02-advanced.md.html">02-advanced.md</a></td>
+		<td class="name" nowrap><a href="topics/02-fake-vs-real-broker.md.html">02-fake-vs-real-broker.md</a></td>
+		<td class="summary"></td>
+	</tr>
+	<tr>
+		<td class="name" nowrap><a href="topics/03-fake-broker-v4-vs-v5.md.html">03-fake-broker-v4-vs-v5.md</a></td>
+		<td class="summary"></td>
+	</tr>
+	<tr>
+		<td class="name" nowrap><a href="topics/04-future-work.md.html">04-future-work.md</a></td>
 		<td class="summary"></td>
 	</tr>
 	<tr>
@@ -93,7 +109,15 @@
 <h2>Examples</h2>
 <table class="module_list">
 	<tr>
-		<td class="name" nowrap><a href="examples/example1.lua.html">example1.lua</a></td>
+		<td class="name" nowrap><a href="examples/fake_broker4_pubsub_spec.lua.html">fake_broker4_pubsub_spec.lua</a></td>
+		<td class="summary"></td>
+	</tr>
+	<tr>
+		<td class="name" nowrap><a href="examples/fake_broker5_pubsub_spec.lua.html">fake_broker5_pubsub_spec.lua</a></td>
+		<td class="summary"></td>
+	</tr>
+	<tr>
+		<td class="name" nowrap><a href="examples/real_broker_pubsub_spec.lua.html">real_broker_pubsub_spec.lua</a></td>
 		<td class="summary"></td>
 	</tr>
 </table>

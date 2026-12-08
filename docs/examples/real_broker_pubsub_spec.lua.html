@@ -1,0 +1,170 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<head>
+    <title>busted-luamqttt docs</title>
+    <link rel="stylesheet" href="../ldoc.css" type="text/css" />
+</head>
+<body>
+
+<div id="container">
+
+<div id="product">
+	<div id="product_logo"></div>
+	<div id="product_name"><big><b></b></big></div>
+	<div id="product_description"></div>
+</div> <!-- id="product" -->
+
+
+<div id="main">
+
+
+<!-- Menu -->
+
+<div id="navigation">
+<br/>
+<h1>busted-luamqttt</h1>
+
+
+<ul>
+  <li><a href="../index.html">Index</a></li>
+</ul>
+
+
+
+<h2>Examples</h2>
+<ul class="nowrap">
+  <li><a href="../examples/fake_broker4_pubsub_spec.lua.html">fake_broker4_pubsub_spec.lua</a></li>
+  <li><a href="../examples/fake_broker5_pubsub_spec.lua.html">fake_broker5_pubsub_spec.lua</a></li>
+  <li><strong>real_broker_pubsub_spec.lua</strong></li>
+</ul>
+<h2>Modules</h2>
+<ul class="nowrap">
+  <li><a href="../modules/busted-luamqttt.html">busted-luamqttt</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker4.html">busted-luamqttt.fake_broker4</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker5.html">busted-luamqttt.fake_broker5</a></li>
+  <li><a href="../modules/busted-luamqttt.real_broker.html">busted-luamqttt.real_broker</a></li>
+</ul>
+<h2>Topics</h2>
+<ul class="">
+  <li><a href="../topics/01-introduction.md.html">Introduction</a></li>
+  <li><a href="../topics/02-fake-vs-real-broker.md.html">Fake vs. real broker</a></li>
+  <li><a href="../topics/03-fake-broker-v4-vs-v5.md.html">Fake broker: v3.1.1 vs v5.0</a></li>
+  <li><a href="../topics/04-future-work.md.html">Future work</a></li>
+  <li><a href="../topics/CHANGELOG.md.html">CHANGELOG</a></li>
+  <li><a href="../topics/LICENSE.md.html">MIT License</a></li>
+</ul>
+
+</div>
+
+<div id="content">
+
+    <h2>real_broker_pubsub_spec.lua</h2>
+<pre>
+<span class="comment">-- example test file, against a real local broker
+</span><span class="comment">-- Run with: busted examples/real_broker_pubsub_spec.lua
+</span><span class="comment">--
+</span><span class="comment">-- Needs <code>docker</code> or <code>podman</code> on PATH; skips (via <code>pending</code>) instead of
+</span><span class="comment">-- failing when neither is found, or the broker container fails to start.
+</span>
+<span class="keyword">local</span> mqtt = <span class="global">require</span> <span class="string">"mqtt"</span>
+<span class="keyword">local</span> mqtt_loop = <span class="global">require</span> <span class="string">"mqtt.loop"</span>
+<span class="keyword">local</span> bc = <span class="global">require</span> <span class="string">"busted-copas"</span>
+<span class="keyword">local</span> RealBroker = <span class="global">require</span> <span class="string">"busted-luamqttt.real_broker"</span>
+
+
+<span class="function-name">describe</span>(<span class="string">"a device publishing its state, against a real broker"</span>, <span class="keyword">function</span>()
+
+  <span class="comment">-- Code at this level (inside <code>describe</code>, outside <code>before_each</code>/<code>it</code>) runs once
+</span>  <span class="comment">-- when the file is loaded, not per test. Resources therefore belong in
+</span>  <span class="comment">-- <code>before_each</code>, so every test starts from a clean broker.
+</span>  <span class="keyword">local</span> broker, info, start_err
+
+
+  <span class="function-name">before_each</span>(<span class="keyword">function</span>()
+    start_err = <span class="keyword">nil</span>
+    <span class="comment">-- <code>RealBroker.new()</code> itself errors out if neither docker nor podman is
+</span>    <span class="comment">-- on PATH, so it needs the same pcall as <code>start()</code>.
+</span>    <span class="keyword">local</span> ok, broker_or_err = <span class="global">pcall</span>(RealBroker.new)
+    <span class="keyword">if</span> <span class="keyword">not</span> ok <span class="keyword">then</span>
+      start_err = broker_or_err
+      <span class="keyword">return</span>
+    <span class="keyword">end</span>
+    broker = broker_or_err
+
+    <span class="keyword">local</span> started, info_or_err = <span class="global">pcall</span>(broker.start, broker)
+    <span class="keyword">if</span> <span class="keyword">not</span> started <span class="keyword">then</span>
+      start_err = info_or_err
+      broker = <span class="keyword">nil</span>
+      <span class="keyword">return</span>
+    <span class="keyword">end</span>
+    info = info_or_err
+  <span class="keyword">end</span>)
+
+
+  <span class="function-name">after_each</span>(<span class="keyword">function</span>()
+    <span class="keyword">if</span> broker <span class="keyword">then</span>
+      broker:<span class="function-name">stop</span>()
+    <span class="keyword">end</span>
+  <span class="keyword">end</span>)
+
+
+
+  <span class="function-name">it</span>(<span class="string">"is delivered to a subscriber on a matching topic"</span>, bc.<span class="function-name">timeout</span>(<span class="number">10</span>, <span class="keyword">function</span>()
+    <span class="keyword">if</span> <span class="keyword">not</span> broker <span class="keyword">then</span>
+      <span class="function-name">pending</span>(<span class="string">"real broker unavailable: "</span> .. <span class="global">tostring</span>(start_err))
+      <span class="keyword">return</span>
+    <span class="keyword">end</span>
+
+    <span class="keyword">local</span> device = mqtt.<span class="function-name">client</span>{
+      id = <span class="string">"kitchen-sensor"</span>,
+      uri = info.uri,
+      clean = <span class="keyword">true</span>,
+    }
+    <span class="keyword">local</span> dashboard = mqtt.<span class="function-name">client</span>{
+      id = <span class="string">"dashboard"</span>,
+      uri = info.uri,
+      clean = <span class="keyword">true</span>,
+    }
+    <span class="comment">-- Register cleanup right after acquiring each client, so it still runs
+</span>    <span class="comment">-- if a later assertion in this test fails.
+</span>    <span class="function-name">finally</span>(<span class="keyword">function</span>()
+      device:<span class="function-name">shutdown</span>()
+      dashboard:<span class="function-name">shutdown</span>()
+    <span class="keyword">end</span>)
+
+    <span class="keyword">local</span> device_connected, dashboard_connected = <span class="keyword">false</span>, <span class="keyword">false</span>
+    device:<span class="function-name">on</span>(<span class="string">"connect"</span>, <span class="keyword">function</span>() device_connected = <span class="keyword">true</span> <span class="keyword">end</span>)
+    dashboard:<span class="function-name">on</span>(<span class="string">"connect"</span>, <span class="keyword">function</span>() dashboard_connected = <span class="keyword">true</span> <span class="keyword">end</span>)
+    mqtt_loop.<span class="function-name">add</span>(device)
+    mqtt_loop.<span class="function-name">add</span>(dashboard)
+
+    <span class="comment">-- Subscribing before the CONNACK has arrived fails silently, so wait for
+</span>    <span class="comment">-- the connection before doing anything else with a client.
+</span>    bc.<span class="function-name">wait</span>(<span class="keyword">function</span>() <span class="keyword">return</span> device_connected <span class="keyword">and</span> dashboard_connected <span class="keyword">end</span>)
+
+    <span class="keyword">local</span> subscribed, received = <span class="keyword">false</span>, <span class="keyword">nil</span>
+    dashboard:<span class="function-name">on</span>(<span class="string">"subscribe"</span>, <span class="keyword">function</span>() subscribed = <span class="keyword">true</span> <span class="keyword">end</span>)
+    dashboard:<span class="function-name">on</span>(<span class="string">"message"</span>, <span class="keyword">function</span>(packet) received = packet <span class="keyword">end</span>)
+    dashboard:<span class="function-name">subscribe</span>{ topic = <span class="string">"devices/+/state"</span> }
+    bc.<span class="function-name">wait</span>(<span class="keyword">function</span>() <span class="keyword">return</span> subscribed <span class="keyword">end</span>)
+
+    device:<span class="function-name">publish</span>{ topic = <span class="string">"devices/kitchen/state"</span>, payload = <span class="string">"on"</span> }
+
+    bc.<span class="function-name">wait</span>(<span class="keyword">function</span>() <span class="keyword">return</span> received ~= <span class="keyword">nil</span> <span class="keyword">end</span>)
+    <span class="global">assert</span>.<span class="function-name">equals</span>(<span class="string">"devices/kitchen/state"</span>, received.topic)
+    <span class="global">assert</span>.<span class="function-name">equals</span>(<span class="string">"on"</span>, received.payload)
+  <span class="keyword">end</span>))
+
+<span class="keyword">end</span>)</pre>
+
+
+</div> <!-- id="content" -->
+</div> <!-- id="main" -->
+<div id="about">
+<i>generated by <a href="http://github.com/lunarmodules/ldoc">LDoc 1.5.0</a></i>
+</div> <!-- id="about" -->
+</div> <!-- id="container" -->
+</body>
+</html>

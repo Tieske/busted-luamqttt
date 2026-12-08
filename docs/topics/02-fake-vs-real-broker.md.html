@@ -1,0 +1,187 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<head>
+    <title>busted-luamqttt docs</title>
+    <link rel="stylesheet" href="../ldoc.css" type="text/css" />
+</head>
+<body>
+
+<div id="container">
+
+<div id="product">
+	<div id="product_logo"></div>
+	<div id="product_name"><big><b></b></big></div>
+	<div id="product_description"></div>
+</div> <!-- id="product" -->
+
+
+<div id="main">
+
+
+<!-- Menu -->
+
+<div id="navigation">
+<br/>
+<h1>busted-luamqttt</h1>
+
+
+<ul>
+  <li><a href="../index.html">Index</a></li>
+</ul>
+
+<h2>Contents</h2>
+<ul>
+<li><a href="#Using_the_fake_broker">Using the fake broker </a></li>
+<li><a href="#Using_the_real_broker">Using the real broker </a></li>
+<li><a href="#How_the_fake_brokers_work">How the fake brokers work </a></li>
+<li><a href="#Limitations">Limitations </a></li>
+</ul>
+
+
+<h2>Topics</h2>
+<ul class="">
+  <li><a href="../topics/01-introduction.md.html">Introduction</a></li>
+  <li><strong>Fake vs. real broker</strong></li>
+  <li><a href="../topics/03-fake-broker-v4-vs-v5.md.html">Fake broker: v3.1.1 vs v5.0</a></li>
+  <li><a href="../topics/04-future-work.md.html">Future work</a></li>
+  <li><a href="../topics/CHANGELOG.md.html">CHANGELOG</a></li>
+  <li><a href="../topics/LICENSE.md.html">MIT License</a></li>
+</ul>
+<h2>Modules</h2>
+<ul class="nowrap">
+  <li><a href="../modules/busted-luamqttt.html">busted-luamqttt</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker4.html">busted-luamqttt.fake_broker4</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker5.html">busted-luamqttt.fake_broker5</a></li>
+  <li><a href="../modules/busted-luamqttt.real_broker.html">busted-luamqttt.real_broker</a></li>
+</ul>
+<h2>Examples</h2>
+<ul class="nowrap">
+  <li><a href="../examples/fake_broker4_pubsub_spec.lua.html">fake_broker4_pubsub_spec.lua</a></li>
+  <li><a href="../examples/fake_broker5_pubsub_spec.lua.html">fake_broker5_pubsub_spec.lua</a></li>
+  <li><a href="../examples/real_broker_pubsub_spec.lua.html">real_broker_pubsub_spec.lua</a></li>
+</ul>
+
+</div>
+
+<div id="content">
+
+
+<h1>Fake vs. real broker</h1>
+
+<p>Both brokers give you a running MQTT broker to test a client against; which
+one to reach for depends on what the test needs to prove.</p>
+
+<p><a name="Using_the_fake_broker"></a></p>
+<h2>Using the fake broker</h2>
+
+<p>Use it for ordinary pub/sub tests: does a subscriber receive what was
+published, does a wildcard subscription match, does unsubscribing stop
+delivery. No network, no broker process, fast enough to use in every test.</p>
+
+<p>There are two fake brokers, one per MQTT protocol version —
+<code>FakeBroker4</code> (v3.1.1) and <code>FakeBroker5</code> (v5.0). See
+<a href="03-fake-broker-v4-vs-v5.md.html">fake broker: v3.1.1 vs v5.0</a> for which one
+to use; everything below applies to both alike, shown here with
+<code>FakeBroker4</code>:</p>
+
+
+<pre>
+<span class="keyword">local</span> FakeBroker4 = <span class="global">require</span> <span class="string">"busted-luamqttt.fake_broker4"</span>
+
+<span class="keyword">local</span> broker = FakeBroker4.<span class="function-name">new</span>()
+<span class="keyword">local</span> client = mqtt.<span class="function-name">client</span>{
+  id = <span class="string">"my-client"</span>,
+  uri = <span class="string">"fake-broker"</span>, <span class="comment">-- ignored; the fake broker doesn't use it
+</span>  clean = <span class="keyword">true</span>,
+  connector = broker:<span class="function-name">connector</span>(),
+}
+mqtt_loop.<span class="function-name">add</span>(client)
+<span class="comment">-- ... subscribe, publish, assert ...
+</span>broker:<span class="function-name">stop</span>()
+</pre>
+
+
+<p>Each call to <code>broker:connector()</code> returns a connector for one more client on
+the same broker — call it once per client to test multiple clients talking
+to each other.</p>
+
+<p><code>broker:disconnect(client_id)</code> simulates the broker dropping one specific
+client's connection, for testing reconnect/close handling.</p>
+
+<p><a name="Using_the_real_broker"></a></p>
+<h2>Using the real broker</h2>
+
+<p>Use it for the smaller set of tests that should be checked against an
+actual broker, not a stand-in for one — a conformance check that the fake
+broker behaves the same way a real one does, for example.</p>
+
+
+<pre>
+<span class="keyword">local</span> RealBroker = <span class="global">require</span> <span class="string">"busted-luamqttt.real_broker"</span>
+
+<span class="keyword">local</span> broker = RealBroker.<span class="function-name">new</span>()
+<span class="keyword">local</span> info = broker:<span class="function-name">start</span>() <span class="comment">-- {uri = "127.0.0.1:&lt;ephemeral port&gt;"}
+</span><span class="keyword">local</span> client = mqtt.<span class="function-name">client</span>{ id = <span class="string">"my-client"</span>, uri = info.uri, clean = <span class="keyword">true</span> }
+mqtt_loop.<span class="function-name">add</span>(client)
+<span class="comment">-- ... test against the real broker ...
+</span>broker:<span class="function-name">stop</span>()
+</pre>
+
+
+<p><code>broker:start()</code> needs <code>docker</code> or <code>podman</code> on <code>PATH</code>, and pulls
+<code>eclipse-mosquitto:2</code> the first time it runs. It works with either protocol
+version — pass <code>version = 5</code> to <code>mqtt.client</code> the same way you would against
+any other real broker. See <code>spec/03-conformance_spec.lua</code> and
+<code>spec/05-conformance_v5_spec.lua</code> for suites that run the same scenarios
+against both the fake and real brokers, skipping the real one with
+<code>pending(...)</code> when no container engine is available.</p>
+
+<p><a name="How_the_fake_brokers_work"></a></p>
+<h2>How the fake brokers work</h2>
+
+<p>Only the <em>connector</em> is faked — the byte-level <code>send</code>/<code>receive</code>/<code>connect</code>
+interface luamqtt's <code>mqtt.connector.*</code> modules implement. The Copas loop
+integration (<code>mqtt.loop.copas</code>) runs completely unmodified against it, and
+packets are encoded and decoded through <code>mqtt.protocol4</code>/<code>mqtt.protocol5</code>,
+luamqtt's own real codecs — so a test using a fake broker still exercises
+luamqtt's actual wire protocol, just not a real socket. Wildcard
+subscription matching reuses <code>mqtt.compile_topic_pattern</code> for the same
+reason: matching stays identical to what a real luamqtt client expects,
+instead of depending on a second, hand-rolled understanding of <code>+</code>/<code>#</code>
+semantics.</p>
+
+<p>The connector's <code>receive()</code> briefly pauses (<code>copas.pause</code>) when nothing is
+queued yet for a connection, mirroring the small wait a real blocking
+socket read would impose. Without that pause, an idle connection would spin
+its coroutine with no yield at all, starving every other coroutine in the
+scheduler.</p>
+
+<p><a name="Limitations"></a></p>
+<h2>Limitations</h2>
+
+<ul>
+    <li>QoS 2, persistent sessions, retained messages, the <code>will</code> message, and
+    authentication checks are not implemented by either fake broker — only
+    QoS 0/1 pub/sub is. Reach for the real broker for any test that needs
+    them today; see <a href="04-future-work.md.html">Future work</a> for notes on
+    implementing any of them instead, if that ever becomes worth it.
+    <code>FakeBroker5</code> has its own additional limitations on top of these — see
+    <a href="03-fake-broker-v4-vs-v5.md.html">fake broker: v3.1.1 vs v5.0</a>.</li>
+    <li>The real broker needs <code>$HOME</code>-shared storage, not <code>/tmp</code>. Its config file
+    is written under <code>$HOME/.cache/busted-luamqttt/</code>, not the system's temp
+    directory — on macOS, Docker Desktop's and Podman's VMs don't bind-mount
+    <code>/tmp</code> into the VM by default, so a config file written there can't be
+    mounted into the container.</li>
+</ul>
+
+
+</div> <!-- id="content" -->
+</div> <!-- id="main" -->
+<div id="about">
+<i>generated by <a href="http://github.com/lunarmodules/ldoc">LDoc 1.5.0</a></i>
+</div> <!-- id="about" -->
+</div> <!-- id="container" -->
+</body>
+</html>
