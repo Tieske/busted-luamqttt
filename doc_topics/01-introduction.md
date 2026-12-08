@@ -7,7 +7,9 @@ for luamqtt's wire protocol yourself. `busted-luamqttt` removes both costs
 real local one for the few scenarios that should run against the genuine
 article.
 
-See the included examples: [fake broker](../examples/fake_broker_pubsub_spec.lua.html),
+See the included examples:
+[fake broker, v3.1.1](../examples/fake_broker4_pubsub_spec.lua.html),
+[fake broker, v5.0](../examples/fake_broker5_pubsub_spec.lua.html),
 [real broker](../examples/real_broker_pubsub_spec.lua.html).
 
 ## Installation
@@ -37,14 +39,17 @@ From here on, run your tests exactly as before:
 
 ## Fake vs. real broker
 
-- `FakeBroker` — an in-process broker, for everyday pub/sub tests. Nothing
-  touches the network; a test suite with dozens of these runs in
-  milliseconds.
+- `FakeBroker4` / `FakeBroker5` — an in-process broker, for everyday pub/sub
+  tests. Nothing touches the network; a test suite with dozens of these
+  runs in milliseconds.
 - `RealBroker` — a local `docker`/`podman` container, for the smaller set
   of tests that should be checked against a genuine broker.
 
 See [Fake vs. real broker](02-fake-vs-real-broker.md.html) for how to pick
-between them, usage snippets, and their respective limitations.
+between a fake and a real broker, usage snippets, and their respective
+limitations; see
+[fake broker: v3.1.1 vs v5.0](03-fake-broker-v4-vs-v5.md.html) for which
+protocol version's fake broker to use.
 
 ## Compatibility
 

@@ -4,14 +4,18 @@
 -- every test run, or hand-rolling a stub for luamqtt's wire protocol
 -- yourself. This library removes both costs:
 --
--- * `busted-luamqttt.fake_broker`: an in-process fake broker, so
+-- * `busted-luamqttt.fake_broker4`: an in-process fake MQTT v3.1.1 broker, so
 --   multi-client pub/sub tests run instantly, with zero network.
+-- * `busted-luamqttt.fake_broker5`: the same, for MQTT v5.0.
 -- * `busted-luamqttt.real_broker`: a one-line local broker (docker/podman),
---   for the handful of tests that should still run against the real thing.
+--   for the handful of tests that should still run against the real thing
+--   (works with either protocol version, see `real_broker`'s own docs).
 --
--- See the [introduction](../topics/01-introduction.md.html) for more, and
+-- See the [introduction](../topics/01-introduction.md.html) for more,
 -- [fake vs. real broker](../topics/02-fake-vs-real-broker.md.html) for how
--- the fake broker works and its limitations.
+-- the fake brokers work and their limitations, and
+-- [fake broker: v3.1.1 vs v5.0](../topics/03-fake-broker-v4-vs-v5.md.html)
+-- for which one to use.
 --
 -- Depends on `busted-copas`: tests using either module must run under it
 -- (configure `lua = "busted-copas"` in your `.busted` file), since both
@@ -26,7 +30,8 @@ M._VERSION = "0.0.1"
 M._COPYRIGHT = "Copyright (c) 2026-2026 Thijs Schreijer"
 M._DESCRIPTION = "test tools for developing LuaMQTTT driven Lua applications"
 
-M.fake_broker = require "busted-luamqttt.fake_broker"
+M.fake_broker4 = require "busted-luamqttt.fake_broker4"
+M.fake_broker5 = require "busted-luamqttt.fake_broker5"
 M.real_broker = require "busted-luamqttt.real_broker"
 
 return M

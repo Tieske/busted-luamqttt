@@ -2,7 +2,7 @@ local copas = require "copas"
 local mqtt = require "mqtt"
 local mqtt_loop = require "mqtt.loop"
 local bc = require "busted-copas"
-local FakeBroker = require "busted-luamqttt.fake_broker"
+local FakeBroker4 = require "busted-luamqttt.fake_broker4"
 local RealBroker = require "busted-luamqttt.real_broker"
 
 
@@ -16,7 +16,7 @@ local providers = {
   {
     name = "fake broker",
     start = function()
-      local broker = FakeBroker.new()
+      local broker = FakeBroker4.new()
       return broker, function(id)
         return { id = id, uri = "fake-broker", clean = true, connector = broker:connector() }
       end

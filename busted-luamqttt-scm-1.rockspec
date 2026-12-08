@@ -44,7 +44,8 @@ build = {
 
   modules = {
     ["busted-luamqttt.init"] = "src/busted-luamqttt/init.lua",
-    ["busted-luamqttt.fake_broker"] = "src/busted-luamqttt/fake_broker.lua",
+    ["busted-luamqttt.fake_broker4"] = "src/busted-luamqttt/fake_broker4.lua",
+    ["busted-luamqttt.fake_broker5"] = "src/busted-luamqttt/fake_broker5.lua",
     ["busted-luamqttt.real_broker"] = "src/busted-luamqttt/real_broker.lua",
   },
 

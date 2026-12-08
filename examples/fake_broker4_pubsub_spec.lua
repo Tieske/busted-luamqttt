@@ -1,10 +1,10 @@
--- example test file, against the fake broker
--- Run with: busted examples/fake_broker_pubsub_spec.lua
+-- example test file, against the MQTT v3.1.1 fake broker
+-- Run with: busted examples/fake_broker4_pubsub_spec.lua
 
 local mqtt = require "mqtt"
 local mqtt_loop = require "mqtt.loop"
 local bc = require "busted-copas"
-local FakeBroker = require "busted-luamqttt.fake_broker"
+local FakeBroker4 = require "busted-luamqttt.fake_broker4"
 
 
 describe("a device publishing its state", function()
@@ -16,7 +16,7 @@ describe("a device publishing its state", function()
 
 
   before_each(function()
-    broker = FakeBroker.new()
+    broker = FakeBroker4.new()
   end)
 
 

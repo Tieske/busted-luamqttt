@@ -1,4 +1,4 @@
---- In-process, network-free fake MQTT broker.
+--- In-process, network-free fake MQTT v3.1.1 broker.
 --
 -- Drives multi-client pub/sub tests — does client B receive what client A
 -- published, does a wildcard subscription match, does unsubscribing stop
@@ -7,10 +7,12 @@
 -- behaviour at the wire/byte level, encoding/decoding packets through
 -- `mqtt.protocol4` (luamqtt's own real codec), so a test using it still
 -- exercises that code path. QoS 2, persistent sessions, retained messages,
--- the `will` message, authentication and MQTT v5.0 are deliberately not
--- implemented — see
--- [fake vs. real broker](../topics/02-fake-vs-real-broker.md.html) for how
--- it works and its full limitations.
+-- the `will` message, and authentication are deliberately not implemented —
+-- see [fake vs. real broker](../topics/02-fake-vs-real-broker.md.html) for
+-- how it works and its full limitations.
+--
+-- For an MQTT v5.0 client, use `fake_broker5` instead — see
+-- [fake broker: v3.1.1 vs v5.0](../topics/03-fake-broker-v4-vs-v5.md.html).
 --
 -- @copyright Copyright (c) 2026-2026 Thijs Schreijer
 -- @author Thijs Schreijer
@@ -30,8 +32,8 @@ local tbl_remove = table.remove
 
 
 --- Initialize the module table
-local FakeBroker = {}
-FakeBroker.__index = FakeBroker
+local FakeBroker4 = {}
+FakeBroker4.__index = FakeBroker4
 
 
 
@@ -90,21 +92,21 @@ end
 
 
 --- Create a new fake broker.
--- @treturn FakeBroker
+-- @treturn FakeBroker4
 -- @usage
---   local FakeBroker = require("busted-luamqttt.fake_broker")
---   local broker = FakeBroker.new()
-function FakeBroker.new()
+--   local FakeBroker4 = require("busted-luamqttt.fake_broker4")
+--   local broker = FakeBroker4.new()
+function FakeBroker4.new()
   return setmetatable({
     connections = {}, -- set of connections that completed CONNECT: conn -> true
-  }, FakeBroker)
+  }, FakeBroker4)
 end
 
 
 
 --- Stop the broker: forcibly disconnects every currently connected client.
 -- Mainly useful for test teardown. Safe to call on an already-stopped broker.
-function FakeBroker:stop()
+function FakeBroker4:stop()
   for conn in pairs(self.connections) do
     conn:_close(nil)
   end
@@ -119,7 +121,7 @@ end
 -- @tparam string client_id the `id` the client connected with
 -- @treturn boolean true if a matching, still-connected client was found and
 -- disconnected; false if none was
-function FakeBroker:disconnect(client_id)
+function FakeBroker4:disconnect(client_id)
   for conn in pairs(self.connections) do
     if conn.client_id == client_id then
       conn:_close(nil)
@@ -134,7 +136,7 @@ end
 --- Encode `args` (see `mqtt.protocol4.make_packet`) and queue the resulting
 -- bytes for `conn` to read via its `receive()`.
 -- @local
-function FakeBroker:_deliver(conn, args)
+function FakeBroker4:_deliver(conn, args)
   conn:_enqueue(tostring(make_packet(args)))
 end
 
@@ -144,7 +146,7 @@ end
 -- subscription, including the publisher itself if it subscribed to a
 -- matching topic — same as a real broker would.
 -- @local
-function FakeBroker:_route_publish(packet)
+function FakeBroker4:_route_publish(packet)
   for conn in pairs(self.connections) do
     for _, filter in ipairs(conn.subscriptions) do
       if topic_matches(filter, packet.topic) then
@@ -167,7 +169,7 @@ end
 
 --- Handle one fully-received packet (`data`: raw bytes) sent by `conn`.
 -- @local
-function FakeBroker:_handle(conn, data)
+function FakeBroker4:_handle(conn, data)
   local packet, err = parse_packet(string_reader(data))
   if not packet then
     conn:_close("malformed packet received: " .. tostring(err))
@@ -229,17 +231,17 @@ end
 -- @treturn table a connector prototype; see `mqtt.connector` for the
 -- interface it implements.
 -- @usage
---   local FakeBroker = require("busted-luamqttt.fake_broker")
---   local broker = FakeBroker.new()
+--   local FakeBroker4 = require("busted-luamqttt.fake_broker4")
+--   local broker = FakeBroker4.new()
 --   local client_a = mqtt.client{ id = "A", uri = "fake", connector = broker:connector() }
 --   local client_b = mqtt.client{ id = "B", uri = "fake", connector = broker:connector() }
-function FakeBroker:connector()
+function FakeBroker4:connector()
   local broker = self
   local connector = {}
   connector.__index = connector
 
-  connector.signal_closed = "fake_broker: connection closed"
-  connector.signal_idle = "fake_broker: idle"
+  connector.signal_closed = "fake_broker4: connection closed"
+  connector.signal_idle = "fake_broker4: idle"
 
   -- there is nothing to validate for an in-process broker
   function connector:validate() end
@@ -326,4 +328,4 @@ end
 
 
 
-return FakeBroker
+return FakeBroker4
