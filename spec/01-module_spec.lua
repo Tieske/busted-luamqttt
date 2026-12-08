@@ -1,0 +1,32 @@
+describe("busted-luamqttt", function()
+
+  it("loads the module", function()
+    local mymod
+
+    assert.has.no.error(function()
+      mymod = require "busted-luamqttt"
+    end)
+
+    assert.is.table(mymod)
+    assert.is.string(mymod._VERSION)
+    assert.is.string(mymod._COPYRIGHT)
+    assert.is.string(mymod._DESCRIPTION)
+  end)
+
+
+  it("exposes fake_broker", function()
+    local mymod = require "busted-luamqttt"
+
+    assert.is.table(mymod.fake_broker)
+    assert.is_function(mymod.fake_broker.new)
+  end)
+
+
+  it("exposes real_broker", function()
+    local mymod = require "busted-luamqttt"
+
+    assert.is.table(mymod.real_broker)
+    assert.is_function(mymod.real_broker.new)
+  end)
+
+end)

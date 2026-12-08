@@ -39,7 +39,7 @@ For test file conventions, isolation rules, code style, and vertical whitespace 
 
 ## Lua compatibility
 
-All code MUST be compatible with the Lua versions specified in the [rockspec](busted-luamqttt-scm-1.rockspec). This includes LuaJIT. Do not use features specific to a single Lua version without a compatibility shim.
+All code MUST be compatible with the Lua versions specified in the [rockspec](busted-luamqttt-scm-1.rockspec): Lua 5.2 through 5.5. **LuaJIT and Lua 5.1 are explicitly NOT supported** — this library requires `busted-copas`, whose tests yield into a real Copas loop from inside a Busted test body; that only works from Lua 5.2 onward (yielding across a `pcall`/`xpcall` boundary was added in 5.2 — see `busted-copas`'s ADR 0006). Do not use features specific to a single supported Lua version without a compatibility shim.
 
 ## Code style
 

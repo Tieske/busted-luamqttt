@@ -24,7 +24,19 @@ description = {
 }
 
 dependencies = {
-  "lua >= 5.1, < 5.6",
+  "lua >= 5.2, < 5.6",
+  -- NOTE: git has tags up to v3.4.1, but the published rock lags far behind
+  -- (last published: t1.0.4) -- see the Homie 5 ecosystem plan's "LuaRocks
+  -- publishing deferred" decision. mqtt/ is unchanged between t1.0.4 and
+  -- the current source other than a comment typo fix, so this floor is both
+  -- the real ceiling LuaRocks can satisfy today and still API-safe.
+  "luamqttt >= 1.0.4",
+  "copas >= 4.12.0",
+  "busted-copas >= 0.1.0",
+  -- used by real_broker for shelling out (pl.utils.executeex) and creating
+  -- its config directory (pl.dir.makepath); 1.1.1 is when executeex was
+  -- added (makepath is older still)
+  "penlight >= 1.1.1",
 }
 
 build = {
@@ -32,12 +44,8 @@ build = {
 
   modules = {
     ["busted-luamqttt.init"] = "src/busted-luamqttt/init.lua",
-  },
-
-  install = {
-    bin = {
-      ["busted-luamqttt"] = "bin/busted-luamqttt.lua",
-    }
+    ["busted-luamqttt.fake_broker"] = "src/busted-luamqttt/fake_broker.lua",
+    ["busted-luamqttt.real_broker"] = "src/busted-luamqttt/real_broker.lua",
   },
 
   copy_directories = {
