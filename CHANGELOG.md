@@ -30,11 +30,12 @@ The scope of what is covered by the version number excludes:
 
 ## Version history
 
-### Version X.Y.Z, unreleased
-
-- a fix
-- a change
-
-### Version 0.1.0, released 01-Jan-2022
+### Version 0.1.0, released 19-Dec-2026
 
 - initial release
+- `fake_broker4`: in-process, network-free fake MQTT v3.1.1 broker, with
+  real `+`/`#` wildcard topic routing across multiple connected fake clients
+- `fake_broker5`: in-process fake MQTT v5.0 broker, with reason codes and
+  `properties`/`user_properties` pass-through
+- `real_broker`: one-line local broker (docker/podman), for conformance
+  testing against a real MQTT broker
