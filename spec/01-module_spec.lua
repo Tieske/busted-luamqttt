@@ -37,4 +37,12 @@ describe("busted-luamqttt", function()
     assert.is_function(mymod.real_broker.new)
   end)
 
+
+  it("exposes Recorder", function()
+    local mymod = require "busted-luamqttt"
+
+    assert.is.table(mymod.Recorder)
+    assert.is_function(mymod.Recorder.new)
+  end)
+
 end)
