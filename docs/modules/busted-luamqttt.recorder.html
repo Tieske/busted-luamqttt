@@ -1,0 +1,311 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<head>
+    <title>busted-luamqttt docs</title>
+    <link rel="stylesheet" href="../ldoc.css" type="text/css" />
+</head>
+<body>
+
+<div id="container">
+
+<div id="product">
+	<div id="product_logo"></div>
+	<div id="product_name"><big><b></b></big></div>
+	<div id="product_description"></div>
+</div> <!-- id="product" -->
+
+
+<div id="main">
+
+
+<!-- Menu -->
+
+<div id="navigation">
+<br/>
+<h1>busted-luamqttt</h1>
+
+
+<ul>
+  <li><a href="../index.html">Index</a></li>
+</ul>
+
+<h2>Contents</h2>
+<ul>
+<li><a href="#Functions">Functions</a></li>
+</ul>
+
+
+<h2>Modules</h2>
+<ul class="nowrap">
+  <li><a href="../modules/busted-luamqttt.html">busted-luamqttt</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker4.html">busted-luamqttt.fake_broker4</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker5.html">busted-luamqttt.fake_broker5</a></li>
+  <li><a href="../modules/busted-luamqttt.real_broker.html">busted-luamqttt.real_broker</a></li>
+  <li><strong>busted-luamqttt.recorder</strong></li>
+</ul>
+<h2>Topics</h2>
+<ul class="">
+  <li><a href="../topics/01-introduction.md.html">Introduction</a></li>
+  <li><a href="../topics/02-fake-vs-real-broker.md.html">Fake vs. real broker</a></li>
+  <li><a href="../topics/03-fake-broker-v4-vs-v5.md.html">Fake broker: v3.1.1 vs v5.0</a></li>
+  <li><a href="../topics/04-future-work.md.html">Future work</a></li>
+  <li><a href="../topics/CHANGELOG.md.html">CHANGELOG</a></li>
+  <li><a href="../topics/LICENSE.md.html">MIT License</a></li>
+</ul>
+<h2>Examples</h2>
+<ul class="nowrap">
+  <li><a href="../examples/fake_broker4_pubsub_spec.lua.html">fake_broker4_pubsub_spec.lua</a></li>
+  <li><a href="../examples/fake_broker5_pubsub_spec.lua.html">fake_broker5_pubsub_spec.lua</a></li>
+  <li><a href="../examples/real_broker_pubsub_spec.lua.html">real_broker_pubsub_spec.lua</a></li>
+  <li><a href="../examples/recorder_pubsub_spec.lua.html">recorder_pubsub_spec.lua</a></li>
+</ul>
+
+</div>
+
+<div id="content">
+
+<h1>Module <code>busted-luamqttt.recorder</code></h1>
+<p>Pub/sub assertion helper built on a connected <code>mqtt.client</code>.</p>
+<p> Wraps an already-connected client to record every message it receives, in
+ arrival order, so a spec can subscribe, wait for a specific message, and
+ assert on history/counts without hand-rolling <code>on(&quot;message&quot;)</code> collectors
+ and <code>bc.wait</code> flags for every single test.</p>
+    <h3>Info:</h3>
+    <ul>
+        <li><strong>Copyright</strong>: Copyright (c) 2026-2026 Thijs Schreijer</li>
+        <li><strong>License</strong>: MIT, see <a href="../topics/LICENSE.md.html#">LICENSE.md</a>.</li>
+        <li><strong>Author</strong>: Thijs Schreijer</li>
+    </ul>
+
+
+<h2><a href="#Functions">Functions</a></h2>
+<table class="function_list">
+	<tr>
+	<td class="name" nowrap><a href="#Recorder.new">Recorder.new (client)</a></td>
+	<td class="summary">Create a new Recorder wrapping an already-connected <code>mqtt.client</code>.</td>
+	</tr>
+	<tr>
+	<td class="name" nowrap><a href="#Recorder:count">Recorder:count (topic[, payload])</a></td>
+	<td class="summary">Count how many recorded messages match <code>topic</code> and, if given, <code>payload</code>.</td>
+	</tr>
+	<tr>
+	<td class="name" nowrap><a href="#Recorder:history">Recorder:history (topic)</a></td>
+	<td class="summary">Return every recorded payload for <code>topic</code>, oldest first.</td>
+	</tr>
+	<tr>
+	<td class="name" nowrap><a href="#Recorder:subscribe">Recorder:subscribe (topic[, opts[, timeout]])</a></td>
+	<td class="summary">Subscribe to <code>topic</code> and wait for the broker's acknowledgement.</td>
+	</tr>
+	<tr>
+	<td class="name" nowrap><a href="#Recorder:wait_for">Recorder:wait_for (topic[, payload[, timeout]])</a></td>
+	<td class="summary">Wait until a message matching <code>topic</code> (and, if given, <code>payload</code>) has been
+ recorded, then return it.</td>
+	</tr>
+</table>
+
+<br/>
+<br/>
+
+
+    <h2 class="section-header "><a name="Functions"></a>Functions</h2>
+
+    <dl class="function">
+    <dt>
+    <a name = "Recorder.new"></a>
+    <strong>Recorder.new (client)</strong>
+    </dt>
+    <dd>
+    Create a new Recorder wrapping an already-connected <code>mqtt.client</code>.
+ Registers a <code>&quot;message&quot;</code> handler on <code>client</code> that records every message
+ received from this point on -- subscribe to a topic (through
+ <a href="../modules/busted-luamqttt.recorder.html#Recorder:subscribe">Recorder:subscribe</a>, or the client itself) to start receiving anything
+ in the first place.
+
+
+    <h3>Parameters:</h3>
+    <ul>
+        <li><span class="parameter">client</span>
+            <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.6">table</a></span>
+         an already-connected <code>mqtt.client</code> instance
+        </li>
+    </ul>
+
+    <h3>Returns:</h3>
+    <ol>
+
+           <span class="types"><span class="type">Recorder</span></span>
+
+
+
+    </ol>
+
+
+
+    <h3>Usage:</h3>
+    <ul>
+        <pre class="example"><span class="keyword">local</span> client = mqtt.<span class="function-name">client</span>{ id = <span class="string">"observer"</span>, connector = broker:<span class="function-name">connector</span>() }
+mqtt_loop.<span class="function-name">add</span>(client)
+bc.<span class="function-name">wait</span>(<span class="keyword">function</span>() <span class="keyword">return</span> client.connection ~= <span class="keyword">nil</span> <span class="keyword">end</span>)
+<span class="keyword">local</span> rec = Recorder.<span class="function-name">new</span>(client)</pre>
+    </ul>
+
+</dd>
+    <dt>
+    <a name = "Recorder:count"></a>
+    <strong>Recorder:count (topic[, payload])</strong>
+    </dt>
+    <dd>
+    Count how many recorded messages match <code>topic</code> and, if given, <code>payload</code>.
+
+
+    <h3>Parameters:</h3>
+    <ul>
+        <li><span class="parameter">topic</span>
+            <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.4">string</a></span>
+         exact topic to filter on
+        </li>
+        <li><span class="parameter">payload</span>
+            <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.4">string</a></span>
+         if given, also require an exact payload match
+         (<em>optional</em>)
+        </li>
+    </ul>
+
+    <h3>Returns:</h3>
+    <ol>
+
+           <span class="types"><span class="type">number</span></span>
+        count of matching records
+    </ol>
+
+
+
+    <h3>Usage:</h3>
+    <ul>
+        <pre class="example"><span class="global">assert</span>.<span class="function-name">equals</span>(<span class="number">2</span>, rec:<span class="function-name">count</span>(<span class="string">"homie/5/dev1/$state"</span>, <span class="string">"init"</span>))</pre>
+    </ul>
+
+</dd>
+    <dt>
+    <a name = "Recorder:history"></a>
+    <strong>Recorder:history (topic)</strong>
+    </dt>
+    <dd>
+    Return every recorded payload for <code>topic</code>, oldest first.
+
+
+    <h3>Parameters:</h3>
+    <ul>
+        <li><span class="parameter">topic</span>
+            <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.4">string</a></span>
+         exact topic to filter on
+        </li>
+    </ul>
+
+    <h3>Returns:</h3>
+    <ol>
+
+           <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.6">table</a></span>
+        array of payload strings, in arrival order
+    </ol>
+
+
+
+    <h3>Usage:</h3>
+    <ul>
+        <pre class="example"><span class="global">assert</span>.<span class="function-name">same</span>({ <span class="string">"init"</span>, <span class="string">"ready"</span> }, rec:<span class="function-name">history</span>(<span class="string">"homie/5/dev1/$state"</span>))</pre>
+    </ul>
+
+</dd>
+    <dt>
+    <a name = "Recorder:subscribe"></a>
+    <strong>Recorder:subscribe (topic[, opts[, timeout]])</strong>
+    </dt>
+    <dd>
+    Subscribe to <code>topic</code> and wait for the broker's acknowledgement.
+
+
+    <h3>Parameters:</h3>
+    <ul>
+        <li><span class="parameter">topic</span>
+            <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.4">string</a></span>
+         topic filter to subscribe to
+        </li>
+        <li><span class="parameter">opts</span>
+            <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.6">table</a></span>
+         extra <code>mqtt.client:subscribe</code> options (e.g. <code>qos</code>)
+ -- <code>topic</code> and <code>callback</code> are set by this method, do not pass them
+         (<em>optional</em>)
+        </li>
+        <li><span class="parameter">timeout</span>
+            <span class="types"><span class="type">number</span></span>
+         seconds to wait for the SUBACK, see <code>bc.wait</code>
+         (<em>optional</em>)
+        </li>
+    </ul>
+
+
+
+
+    <h3>Usage:</h3>
+    <ul>
+        <pre class="example">rec:<span class="function-name">subscribe</span>(<span class="string">"devices/+/state"</span>)</pre>
+    </ul>
+
+</dd>
+    <dt>
+    <a name = "Recorder:wait_for"></a>
+    <strong>Recorder:wait_for (topic[, payload[, timeout]])</strong>
+    </dt>
+    <dd>
+    Wait until a message matching <code>topic</code> (and, if given, <code>payload</code>) has been
+ recorded, then return it.
+
+
+    <h3>Parameters:</h3>
+    <ul>
+        <li><span class="parameter">topic</span>
+            <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.4">string</a></span>
+         exact topic to match against (the topic a message
+ actually arrived on, not a wildcard filter)
+        </li>
+        <li><span class="parameter">payload</span>
+            <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.4">string</a></span>
+         if given, also require an exact payload match
+         (<em>optional</em>)
+        </li>
+        <li><span class="parameter">timeout</span>
+            <span class="types"><span class="type">number</span></span>
+         seconds to wait, see <code>bc.wait</code>
+         (<em>optional</em>)
+        </li>
+    </ul>
+
+    <h3>Returns:</h3>
+    <ol>
+
+           <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.6">table</a></span>
+        the matching record: <code>{ topic = ..., payload = ..., packet = ... }</code>
+    </ol>
+
+
+
+    <h3>Usage:</h3>
+    <ul>
+        <pre class="example"><span class="keyword">local</span> msg = rec:<span class="function-name">wait_for</span>(<span class="string">"homie/5/dev1/$state"</span>, <span class="string">"ready"</span>)</pre>
+    </ul>
+
+</dd>
+</dl>
+
+
+</div> <!-- id="content" -->
+</div> <!-- id="main" -->
+<div id="about">
+<i>generated by <a href="http://github.com/lunarmodules/ldoc">LDoc 1.5.0</a></i>
+</div> <!-- id="about" -->
+</div> <!-- id="container" -->
+</body>
+</html>
