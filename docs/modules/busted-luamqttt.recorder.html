@@ -92,7 +92,7 @@
 	</tr>
 	<tr>
 	<td class="name" nowrap><a href="#Recorder:history">Recorder:history (topic)</a></td>
-	<td class="summary">Return every recorded payload for <code>topic</code>, oldest first.</td>
+	<td class="summary">Return every recorded message for <code>topic</code>, oldest first.</td>
 	</tr>
 	<tr>
 	<td class="name" nowrap><a href="#Recorder:subscribe">Recorder:subscribe (topic[, opts[, timeout]])</a></td>
@@ -102,6 +102,11 @@
 	<td class="name" nowrap><a href="#Recorder:wait_for">Recorder:wait_for (topic[, payload[, timeout]])</a></td>
 	<td class="summary">Wait until a message matching <code>topic</code> (and, if given, <code>payload</code>) has been
  recorded, then return it.</td>
+	</tr>
+	<tr>
+	<td class="name" nowrap><a href="#Recorder:wait_for_next">Recorder:wait_for_next (topic[, after=0[, timeout]])</a></td>
+	<td class="summary">Wait for the record at position <code>after + 1</code> on <code>topic</code>, regardless of
+ its payload (including a nil one).</td>
 	</tr>
 </table>
 
@@ -193,7 +198,12 @@ bc.<span class="function-name">wait</span>(<span class="keyword">function</span>
     <strong>Recorder:history (topic)</strong>
     </dt>
     <dd>
-    Return every recorded payload for <code>topic</code>, oldest first.
+    Return every recorded message for <code>topic</code>, oldest first.
+ Returns full records, not bare payloads, so a nil payload (a zero-length
+ MQTT payload decodes as <code>nil</code>, not <code>&quot;&quot;</code> -- normal for e.g. a cleared
+ retained topic) still occupies a slot instead of silently vanishing
+ (<code>t[#t+1] = nil</code> is a no-op in Lua, which is exactly the bug this shape
+ avoids).
 
 
     <h3>Parameters:</h3>
@@ -208,14 +218,17 @@ bc.<span class="function-name">wait</span>(<span class="keyword">function</span>
     <ol>
 
            <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.6">table</a></span>
-        array of payload strings, in arrival order
+        array of records (<code>{ topic = ..., payload = ..., packet = ... }</code>),
+ in arrival order
     </ol>
 
 
 
     <h3>Usage:</h3>
     <ul>
-        <pre class="example"><span class="global">assert</span>.<span class="function-name">same</span>({ <span class="string">"init"</span>, <span class="string">"ready"</span> }, rec:<span class="function-name">history</span>(<span class="string">"homie/5/dev1/$state"</span>))</pre>
+        <pre class="example"><span class="keyword">local</span> states = rec:<span class="function-name">history</span>(<span class="string">"homie/5/dev1/$state"</span>)
+<span class="global">assert</span>.<span class="function-name">equals</span>(<span class="string">"init"</span>, states[<span class="number">1</span>].payload)
+<span class="global">assert</span>.<span class="function-name">equals</span>(<span class="string">"ready"</span>, states[<span class="number">2</span>].payload)</pre>
     </ul>
 
 </dd>
@@ -295,6 +308,57 @@ bc.<span class="function-name">wait</span>(<span class="keyword">function</span>
     <h3>Usage:</h3>
     <ul>
         <pre class="example"><span class="keyword">local</span> msg = rec:<span class="function-name">wait_for</span>(<span class="string">"homie/5/dev1/$state"</span>, <span class="string">"ready"</span>)</pre>
+    </ul>
+
+</dd>
+    <dt>
+    <a name = "Recorder:wait_for_next"></a>
+    <strong>Recorder:wait_for_next (topic[, after=0[, timeout]])</strong>
+    </dt>
+    <dd>
+    Wait for the record at position <code>after + 1</code> on <code>topic</code>, regardless of
+ its payload (including a nil one).  Use this to wait for "the next new
+ message", when you can't identify it by payload alone -- e.g. a topic
+ that already has a retained value, where the message you actually want
+ to assert on is whatever arrives <em>after</em> that one.
+
+
+    <h3>Parameters:</h3>
+    <ul>
+        <li><span class="parameter">topic</span>
+            <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.4">string</a></span>
+         exact topic to match against
+        </li>
+        <li><span class="parameter">after</span>
+            <span class="types"><span class="type">number</span></span>
+         position already seen; typically
+ <code>#rec:history(topic)</code> captured before triggering whatever publishes the
+ next message
+         (<em>default</em> 0)
+        </li>
+        <li><span class="parameter">timeout</span>
+            <span class="types"><span class="type">number</span></span>
+         seconds to wait, see <code>bc.wait</code>
+         (<em>optional</em>)
+        </li>
+    </ul>
+
+    <h3>Returns:</h3>
+    <ol>
+
+           <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.6">table</a></span>
+        the record at position <code>after + 1</code>:
+ <code>{ topic = ..., payload = ..., packet = ... }</code>
+    </ol>
+
+
+
+    <h3>Usage:</h3>
+    <ul>
+        <pre class="example"><span class="keyword">local</span> already_seen = #rec:<span class="function-name">history</span>(<span class="string">"devices/kitchen/state"</span>)
+<span class="function-name">trigger_clear</span>()
+<span class="keyword">local</span> cleared = rec:<span class="function-name">wait_for_next</span>(<span class="string">"devices/kitchen/state"</span>, already_seen)
+<span class="global">assert</span>.<span class="function-name">is_nil</span>(cleared.payload)</pre>
     </ul>
 
 </dd>
