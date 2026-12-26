@@ -53,12 +53,14 @@
   <li><a href="../modules/busted-luamqttt.fake_broker4.html">busted-luamqttt.fake_broker4</a></li>
   <li><a href="../modules/busted-luamqttt.fake_broker5.html">busted-luamqttt.fake_broker5</a></li>
   <li><a href="../modules/busted-luamqttt.real_broker.html">busted-luamqttt.real_broker</a></li>
+  <li><a href="../modules/busted-luamqttt.recorder.html">busted-luamqttt.recorder</a></li>
 </ul>
 <h2>Examples</h2>
 <ul class="nowrap">
   <li><a href="../examples/fake_broker4_pubsub_spec.lua.html">fake_broker4_pubsub_spec.lua</a></li>
   <li><a href="../examples/fake_broker5_pubsub_spec.lua.html">fake_broker5_pubsub_spec.lua</a></li>
   <li><a href="../examples/real_broker_pubsub_spec.lua.html">real_broker_pubsub_spec.lua</a></li>
+  <li><a href="../examples/recorder_pubsub_spec.lua.html">recorder_pubsub_spec.lua</a></li>
 </ul>
 
 </div>
@@ -103,6 +105,14 @@
 
 <p><a name="Version_history"></a></p>
 <h2>Version history</h2>
+
+<h3>Version 0.2.0, released 26-Dec-2026</h3>
+
+<ul>
+    <li><code>Recorder</code>: pub/sub assertion helper built on a connected client,
+    exposing <code>subscribe</code>/<code>wait_for</code>/<code>history</code>/<code>count</code>, replacing hand-rolled
+    <code>on(&quot;subscribe&quot;)</code>/<code>on(&quot;message&quot;)</code> boilerplate in specs</li>
+</ul>
 
 <h3>Version 0.1.0, released 19-Dec-2026</h3>
 

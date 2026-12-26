@@ -30,6 +30,12 @@ The scope of what is covered by the version number excludes:
 
 ## Version history
 
+### Version 0.2.0, released 26-Dec-2026
+
+- `Recorder`: pub/sub assertion helper built on a connected client,
+  exposing `subscribe`/`wait_for`/`history`/`count`, replacing hand-rolled
+  `on("subscribe")`/`on("message")` boilerplate in specs
+
 ### Version 0.1.0, released 19-Dec-2026
 
 - initial release
