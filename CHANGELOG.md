@@ -30,6 +30,19 @@ The scope of what is covered by the version number excludes:
 
 ## Version history
 
+### Version 0.3.0, released 26-Dec-2026
+
+- `Recorder:history(topic)`: now returns full records
+  (`{ topic, payload, packet }`, the same shape `wait_for` returns)
+  instead of bare payload strings. Fixes a bug where a message with a
+  `nil` payload (a zero-length MQTT payload, e.g. a cleared retained
+  topic) silently vanished from the history instead of occupying a slot.
+  **Breaking change** (acceptable pre-1.0).
+- `Recorder:wait_for_next(topic, after, timeout)`: new; waits for the
+  record after a given position, regardless of payload -- lets callers
+  wait for "the next message on this topic" without needing to know (or
+  be able to express) that its payload is `nil`.
+
 ### Version 0.2.0, released 26-Dec-2026
 
 - `Recorder`: pub/sub assertion helper built on a connected client,

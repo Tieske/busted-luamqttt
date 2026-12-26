@@ -180,14 +180,61 @@
 </span>    <span class="comment">-- payload published guarantees the earlier ones already arrived too.
 </span>    rec:<span class="function-name">wait_for</span>(<span class="string">"devices/kitchen/state"</span>, <span class="string">"on"</span>)
 
-    <span class="comment">-- <code>history</code> returns every payload seen on a topic, oldest first --
+    <span class="comment">-- <code>history</code> returns every *record* seen on a topic, oldest first --
 </span>    <span class="comment">-- useful for asserting a sequence, e.g. a <code>$state</code> lifecycle.
-</span>    <span class="global">assert</span>.<span class="function-name">same</span>({ <span class="string">"off"</span>, <span class="string">"on"</span>, <span class="string">"on"</span> }, rec:<span class="function-name">history</span>(<span class="string">"devices/kitchen/state"</span>))
+</span>    <span class="keyword">local</span> history = rec:<span class="function-name">history</span>(<span class="string">"devices/kitchen/state"</span>)
+    <span class="global">assert</span>.<span class="function-name">equals</span>(<span class="number">3</span>, #history)
+    <span class="global">assert</span>.<span class="function-name">equals</span>(<span class="string">"off"</span>, history[<span class="number">1</span>].payload)
+    <span class="global">assert</span>.<span class="function-name">equals</span>(<span class="string">"on"</span>, history[<span class="number">2</span>].payload)
+    <span class="global">assert</span>.<span class="function-name">equals</span>(<span class="string">"on"</span>, history[<span class="number">3</span>].payload)
 
     <span class="comment">-- <code>count</code> answers "how many", optionally narrowed to a specific payload.
 </span>    <span class="global">assert</span>.<span class="function-name">equals</span>(<span class="number">3</span>, rec:<span class="function-name">count</span>(<span class="string">"devices/kitchen/state"</span>))
     <span class="global">assert</span>.<span class="function-name">equals</span>(<span class="number">2</span>, rec:<span class="function-name">count</span>(<span class="string">"devices/kitchen/state"</span>, <span class="string">"on"</span>))
     <span class="global">assert</span>.<span class="function-name">equals</span>(<span class="number">1</span>, rec:<span class="function-name">count</span>(<span class="string">"devices/kitchen/state"</span>, <span class="string">"off"</span>))
+  <span class="keyword">end</span>))
+
+
+
+  <span class="function-name">it</span>(<span class="string">"waits for the next message after a retained value, even with a nil payload"</span>,
+     bc.<span class="function-name">timeout</span>(<span class="number">2</span>, <span class="keyword">function</span>()
+    <span class="keyword">local</span> device = mqtt.<span class="function-name">client</span>{
+      id = <span class="string">"kitchen-sensor"</span>, uri = <span class="string">"fake-broker"</span>, clean = <span class="keyword">true</span>, connector = broker:<span class="function-name">connector</span>(),
+    }
+    <span class="keyword">local</span> dashboard = mqtt.<span class="function-name">client</span>{
+      id = <span class="string">"dashboard"</span>, uri = <span class="string">"fake-broker"</span>, clean = <span class="keyword">true</span>, connector = broker:<span class="function-name">connector</span>(),
+    }
+    <span class="function-name">finally</span>(<span class="keyword">function</span>()
+      device:<span class="function-name">shutdown</span>()
+      dashboard:<span class="function-name">shutdown</span>()
+    <span class="keyword">end</span>)
+
+    <span class="keyword">local</span> device_connected, dashboard_connected = <span class="keyword">false</span>, <span class="keyword">false</span>
+    device:<span class="function-name">on</span>(<span class="string">"connect"</span>, <span class="keyword">function</span>() device_connected = <span class="keyword">true</span> <span class="keyword">end</span>)
+    dashboard:<span class="function-name">on</span>(<span class="string">"connect"</span>, <span class="keyword">function</span>() dashboard_connected = <span class="keyword">true</span> <span class="keyword">end</span>)
+    mqtt_loop.<span class="function-name">add</span>(device)
+    mqtt_loop.<span class="function-name">add</span>(dashboard)
+    bc.<span class="function-name">wait</span>(<span class="keyword">function</span>() <span class="keyword">return</span> device_connected <span class="keyword">and</span> dashboard_connected <span class="keyword">end</span>)
+
+    <span class="keyword">local</span> rec = Recorder.<span class="function-name">new</span>(dashboard)
+    rec:<span class="function-name">subscribe</span>(<span class="string">"devices/kitchen/state"</span>)
+
+    <span class="comment">-- A topic that already has a value (e.g. a retained state) when the
+</span>    <span class="comment">-- test cares about whatever arrives *after* it -- here, a cleared
+</span>    <span class="comment">-- state, published with no payload at all. A zero-length MQTT payload
+</span>    <span class="comment">-- decodes as a Lua <code>nil</code>, not <code>&quot;&quot;</code>, so it can't be matched by value
+</span>    <span class="comment">-- through <code>wait_for</code>: there's no way to tell "payload omitted, match
+</span>    <span class="comment">-- anything" apart from "payload is nil, match only that".
+</span>    device:<span class="function-name">publish</span>{ topic = <span class="string">"devices/kitchen/state"</span>, payload = <span class="string">"on"</span> }
+    rec:<span class="function-name">wait_for</span>(<span class="string">"devices/kitchen/state"</span>, <span class="string">"on"</span>)
+    <span class="keyword">local</span> already_seen = #rec:<span class="function-name">history</span>(<span class="string">"devices/kitchen/state"</span>)
+
+    device:<span class="function-name">publish</span>{ topic = <span class="string">"devices/kitchen/state"</span> } <span class="comment">-- cleared: no payload
+</span>
+    <span class="comment">-- <code>wait_for_next</code> waits positionally instead: "the record right after
+</span>    <span class="comment">-- the one(s) I've already seen", regardless of its payload.
+</span>    <span class="keyword">local</span> cleared = rec:<span class="function-name">wait_for_next</span>(<span class="string">"devices/kitchen/state"</span>, already_seen)
+    <span class="global">assert</span>.<span class="function-name">is_nil</span>(cleared.payload)
   <span class="keyword">end</span>))
 
 <span class="keyword">end</span>)</pre>
