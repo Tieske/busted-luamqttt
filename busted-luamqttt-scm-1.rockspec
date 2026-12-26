@@ -55,5 +55,3 @@ build = {
     "docs",
   },
 }
-
--- temporary: CI validation touch, reverted before merge
