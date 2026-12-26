@@ -10,7 +10,8 @@ article.
 See the included examples:
 [fake broker, v3.1.1](../examples/fake_broker4_pubsub_spec.lua.html),
 [fake broker, v5.0](../examples/fake_broker5_pubsub_spec.lua.html),
-[real broker](../examples/real_broker_pubsub_spec.lua.html).
+[real broker](../examples/real_broker_pubsub_spec.lua.html),
+[Recorder](../examples/recorder_pubsub_spec.lua.html).
 
 ## Installation
 
