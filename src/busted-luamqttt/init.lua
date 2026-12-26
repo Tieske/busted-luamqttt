@@ -10,6 +10,9 @@
 -- * `busted-luamqttt.real_broker`: a one-line local broker (docker/podman),
 --   for the handful of tests that should still run against the real thing
 --   (works with either protocol version, see `real_broker`'s own docs).
+-- * `busted-luamqttt.Recorder`: wraps a connected client to record every
+--   message it receives, so a spec can subscribe, wait for a specific
+--   message, and assert on history/counts without hand-rolling collectors.
 --
 -- See the [introduction](../topics/01-introduction.md.html) for more,
 -- [fake vs. real broker](../topics/02-fake-vs-real-broker.md.html) for how
@@ -33,5 +36,6 @@ M._DESCRIPTION = "test tools for developing LuaMQTTT driven Lua applications"
 M.fake_broker4 = require "busted-luamqttt.fake_broker4"
 M.fake_broker5 = require "busted-luamqttt.fake_broker5"
 M.real_broker = require "busted-luamqttt.real_broker"
+M.Recorder = require "busted-luamqttt.recorder"
 
 return M
