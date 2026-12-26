@@ -168,7 +168,7 @@ describe("Recorder", function()
 
   describe(":history()", function()
 
-    it("returns payloads for a topic in arrival order", bc.timeout(2, function()
+    it("returns records for a topic in arrival order", bc.timeout(2, function()
       local publisher = new_client("publisher")
       local subscriber = new_client("subscriber")
       local rec = Recorder.new(subscriber)
@@ -178,7 +178,10 @@ describe("Recorder", function()
       publisher:publish{ topic = "devices/kitchen/state", payload = "ready" }
       rec:wait_for("devices/kitchen/state", "ready")
 
-      assert.same({ "init", "ready" }, rec:history("devices/kitchen/state"))
+      local history = rec:history("devices/kitchen/state")
+      assert.equals(2, #history)
+      assert.equals("init", history[1].payload)
+      assert.equals("ready", history[2].payload)
     end))
 
 
@@ -187,6 +190,83 @@ describe("Recorder", function()
       local rec = Recorder.new(subscriber)
 
       assert.same({}, rec:history("devices/kitchen/state"))
+    end))
+
+
+    it("keeps a nil-payload message's slot instead of dropping it (regression)",
+       bc.timeout(2, function()
+      local publisher = new_client("publisher")
+      local subscriber = new_client("subscriber")
+      local rec = Recorder.new(subscriber)
+      rec:subscribe("devices/kitchen/state")
+
+      -- an empty payload is encoded as zero bytes on the wire, which
+      -- luamqtt decodes back as a Lua `nil`, not `""` -- normal for e.g. a
+      -- cleared retained topic
+      publisher:publish{ topic = "devices/kitchen/state", payload = "on" }
+      publisher:publish{ topic = "devices/kitchen/state" }
+      publisher:publish{ topic = "devices/kitchen/state", payload = "off" }
+      rec:wait_for("devices/kitchen/state", "off")
+
+      local history = rec:history("devices/kitchen/state")
+      assert.equals(3, #history)
+      assert.equals("on", history[1].payload)
+      assert.is_nil(history[2].payload)
+      assert.equals("off", history[3].payload)
+    end))
+
+  end)
+
+
+
+  describe(":wait_for_next()", function()
+
+    it("returns the first record when 'after' is omitted", bc.timeout(2, function()
+      local publisher = new_client("publisher")
+      local subscriber = new_client("subscriber")
+      local rec = Recorder.new(subscriber)
+      rec:subscribe("devices/kitchen/state")
+
+      publisher:publish{ topic = "devices/kitchen/state", payload = "on" }
+
+      local msg = rec:wait_for_next("devices/kitchen/state")
+      assert.equals("on", msg.payload)
+    end))
+
+
+    it("returns the record after a given position, regardless of payload",
+       bc.timeout(2, function()
+      local publisher = new_client("publisher")
+      local subscriber = new_client("subscriber")
+      local rec = Recorder.new(subscriber)
+      rec:subscribe("devices/kitchen/state")
+
+      -- simulates a topic that already has a retained value: the message
+      -- actually being waited for is whatever arrives *after* it, which
+      -- can't be identified by payload alone when it's a nil-payload clear
+      publisher:publish{ topic = "devices/kitchen/state", payload = "on" }
+      rec:wait_for("devices/kitchen/state", "on")
+      local already_seen = #rec:history("devices/kitchen/state")
+
+      publisher:publish{ topic = "devices/kitchen/state" }
+
+      local cleared = rec:wait_for_next("devices/kitchen/state", already_seen)
+      assert.is_nil(cleared.payload)
+    end))
+
+
+    it("times out if no message past 'after' arrives", bc.timeout(2, function()
+      local publisher = new_client("publisher")
+      local subscriber = new_client("subscriber")
+      local rec = Recorder.new(subscriber)
+      rec:subscribe("devices/kitchen/state")
+
+      publisher:publish{ topic = "devices/kitchen/state", payload = "on" }
+      rec:wait_for("devices/kitchen/state", "on")
+
+      assert.has_error(function()
+        rec:wait_for_next("devices/kitchen/state", 1, 0.2)
+      end)
     end))
 
   end)
