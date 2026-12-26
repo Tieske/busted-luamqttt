@@ -114,14 +114,61 @@ describe("a device publishing its state, observed through a Recorder", function(
     -- payload published guarantees the earlier ones already arrived too.
     rec:wait_for("devices/kitchen/state", "on")
 
-    -- `history` returns every payload seen on a topic, oldest first --
+    -- `history` returns every *record* seen on a topic, oldest first --
     -- useful for asserting a sequence, e.g. a `$state` lifecycle.
-    assert.same({ "off", "on", "on" }, rec:history("devices/kitchen/state"))
+    local history = rec:history("devices/kitchen/state")
+    assert.equals(3, #history)
+    assert.equals("off", history[1].payload)
+    assert.equals("on", history[2].payload)
+    assert.equals("on", history[3].payload)
 
     -- `count` answers "how many", optionally narrowed to a specific payload.
     assert.equals(3, rec:count("devices/kitchen/state"))
     assert.equals(2, rec:count("devices/kitchen/state", "on"))
     assert.equals(1, rec:count("devices/kitchen/state", "off"))
+  end))
+
+
+
+  it("waits for the next message after a retained value, even with a nil payload",
+     bc.timeout(2, function()
+    local device = mqtt.client{
+      id = "kitchen-sensor", uri = "fake-broker", clean = true, connector = broker:connector(),
+    }
+    local dashboard = mqtt.client{
+      id = "dashboard", uri = "fake-broker", clean = true, connector = broker:connector(),
+    }
+    finally(function()
+      device:shutdown()
+      dashboard:shutdown()
+    end)
+
+    local device_connected, dashboard_connected = false, false
+    device:on("connect", function() device_connected = true end)
+    dashboard:on("connect", function() dashboard_connected = true end)
+    mqtt_loop.add(device)
+    mqtt_loop.add(dashboard)
+    bc.wait(function() return device_connected and dashboard_connected end)
+
+    local rec = Recorder.new(dashboard)
+    rec:subscribe("devices/kitchen/state")
+
+    -- A topic that already has a value (e.g. a retained state) when the
+    -- test cares about whatever arrives *after* it -- here, a cleared
+    -- state, published with no payload at all. A zero-length MQTT payload
+    -- decodes as a Lua `nil`, not `""`, so it can't be matched by value
+    -- through `wait_for`: there's no way to tell "payload omitted, match
+    -- anything" apart from "payload is nil, match only that".
+    device:publish{ topic = "devices/kitchen/state", payload = "on" }
+    rec:wait_for("devices/kitchen/state", "on")
+    local already_seen = #rec:history("devices/kitchen/state")
+
+    device:publish{ topic = "devices/kitchen/state" } -- cleared: no payload
+
+    -- `wait_for_next` waits positionally instead: "the record right after
+    -- the one(s) I've already seen", regardless of its payload.
+    local cleared = rec:wait_for_next("devices/kitchen/state", already_seen)
+    assert.is_nil(cleared.payload)
   end))
 
 end)

@@ -118,19 +118,59 @@ end
 
 
 
---- Return every recorded payload for `topic`, oldest first.
+--- Return every recorded message for `topic`, oldest first.
+-- Returns full records, not bare payloads, so a nil payload (a zero-length
+-- MQTT payload decodes as `nil`, not `""` -- normal for e.g. a cleared
+-- retained topic) still occupies a slot instead of silently vanishing
+-- (`t[#t+1] = nil` is a no-op in Lua, which is exactly the bug this shape
+-- avoids).
 -- @tparam string topic exact topic to filter on
--- @treturn table array of payload strings, in arrival order
--- @usage assert.same({ "init", "ready" }, rec:history("homie/5/dev1/$state"))
+-- @treturn table array of records (`{ topic = ..., payload = ..., packet = ... }`),
+-- in arrival order
+-- @usage
+--   local states = rec:history("homie/5/dev1/$state")
+--   assert.equals("init", states[1].payload)
+--   assert.equals("ready", states[2].payload)
 function Recorder:history(topic)
-  local payloads = {}
+  local records = {}
   for _, record in ipairs(self._records) do
     if record.topic == topic then
-      payloads[#payloads + 1] = record.payload
+      records[#records + 1] = record
     end
   end
 
-  return payloads
+  return records
+end
+
+
+
+--- Wait for the record at position `after + 1` on `topic`, regardless of
+-- its payload (including a nil one). Use this to wait for "the next new
+-- message", when you can't identify it by payload alone -- e.g. a topic
+-- that already has a retained value, where the message you actually want
+-- to assert on is whatever arrives *after* that one.
+-- @tparam string topic exact topic to match against
+-- @tparam[opt=0] number after position already seen; typically
+-- `#rec:history(topic)` captured before triggering whatever publishes the
+-- next message
+-- @tparam[opt] number timeout seconds to wait, see `bc.wait`
+-- @treturn table the record at position `after + 1`:
+-- `{ topic = ..., payload = ..., packet = ... }`
+-- @usage
+--   local already_seen = #rec:history("devices/kitchen/state")
+--   trigger_clear()
+--   local cleared = rec:wait_for_next("devices/kitchen/state", already_seen)
+--   assert.is_nil(cleared.payload)
+function Recorder:wait_for_next(topic, after, timeout)
+  after = after or 0
+
+  local history
+  bc.wait(function()
+    history = self:history(topic)
+    return #history > after
+  end, timeout)
+
+  return history[after + 1]
 end
 
 
