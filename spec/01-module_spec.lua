@@ -52,4 +52,11 @@ describe("busted-luamqttt", function()
     assert.is_function(mymod.connect)
   end)
 
+
+  it("exposes force_reconnect", function()
+    local mymod = require "busted-luamqttt"
+
+    assert.is_function(mymod.force_reconnect)
+  end)
+
 end)

@@ -49,6 +49,7 @@ build = {
     ["busted-luamqttt.real_broker"] = "src/busted-luamqttt/real_broker.lua",
     ["busted-luamqttt.recorder"] = "src/busted-luamqttt/recorder.lua",
     ["busted-luamqttt.connect"] = "src/busted-luamqttt/connect.lua",
+    ["busted-luamqttt.force_reconnect"] = "src/busted-luamqttt/force_reconnect.lua",
   },
 
   copy_directories = {
