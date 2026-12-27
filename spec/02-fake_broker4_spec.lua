@@ -207,4 +207,28 @@ describe("fake_broker4", function()
 
   end)
 
+
+
+  describe("find_connection()", function()
+
+    it("returns the connection a client id is currently connected with", bc.timeout(2, function()
+      local client = new_client("client-a")
+      local subscribed = false
+      client:on("subscribe", function() subscribed = true end)
+      client:subscribe{ topic = "devices/kitchen/state" }
+      bc.wait(function() return subscribed end)
+
+      local conn = broker:find_connection("client-a")
+      assert.is.table(conn)
+      assert.equals("client-a", conn.client_id)
+      assert.same({ "devices/kitchen/state" }, conn.subscriptions)
+    end))
+
+
+    it("returns nil for an unknown client id", function()
+      assert.is_nil(broker:find_connection("no-such-client"))
+    end)
+
+  end)
+
 end)

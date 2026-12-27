@@ -122,6 +122,24 @@ end
 
 
 
+--- Find the connection a given client id is currently connected with.
+-- For specs that need to inspect connection-level state (e.g.
+-- `conn.subscriptions`) without reaching into `broker.connections`
+-- directly, which stays free to change.
+-- @tparam string client_id the `id` the client connected with
+-- @treturn table|nil the connection object, or `nil` if no client with
+-- that id is currently connected
+function FakeBroker5:find_connection(client_id)
+  for conn in pairs(self.connections) do
+    if conn.client_id == client_id then
+      return conn
+    end
+  end
+  return nil
+end
+
+
+
 --- Test-control hook: simulate the broker dropping one specific client's
 -- connection (e.g. to test reconnect behaviour), identified by the MQTT
 -- client id it connected with. The client's next `receive()` call reports
@@ -130,13 +148,12 @@ end
 -- @treturn boolean true if a matching, still-connected client was found and
 -- disconnected; false if none was
 function FakeBroker5:disconnect(client_id)
-  for conn in pairs(self.connections) do
-    if conn.client_id == client_id then
-      conn:_close(nil)
-      return true
-    end
+  local conn = self:find_connection(client_id)
+  if not conn then
+    return false
   end
-  return false
+  conn:_close(nil)
+  return true
 end
 
 
