@@ -103,6 +103,15 @@
 	<td class="summary">Create a new real-broker handle.</td>
 	</tr>
 	<tr>
+	<td class="name" nowrap><a href="#RealBroker.start_if_available">RealBroker.start_if_available ([opts])</a></td>
+	<td class="summary">Create and start a real broker, tolerating unavailability.</td>
+	</tr>
+	<tr>
+	<td class="name" nowrap><a href="#RealBroker.unavailable_reason">RealBroker.unavailable_reason (broker[, err])</a></td>
+	<td class="summary">Reason to mark the current test pending, or <code>nil</code> if <code>broker</code> is
+ available.</td>
+	</tr>
+	<tr>
 	<td class="name" nowrap><a href="#RealBroker:start">RealBroker:start ()</a></td>
 	<td class="summary">Start the broker container.</td>
 	</tr>
@@ -158,6 +167,116 @@
 
 
 
+
+</dd>
+    <dt>
+    <a name = "RealBroker.start_if_available"></a>
+    <strong>RealBroker.start_if_available ([opts])</strong>
+    </dt>
+    <dd>
+    Create and start a real broker, tolerating unavailability.
+ <a href="../modules/busted-luamqttt.real_broker.html#RealBroker.new">RealBroker.new</a> errors out if neither <code>docker</code> nor <code>podman</code> is on
+ <code>PATH</code>, and <code>:start()</code> can fail for its own reasons (engine not
+ running, image pull failure, ...) -- this wraps both in one call that
+ returns an error instead of raising one, for specs that should skip
+ gracefully rather than fail when no real broker is available. Pair
+ with <a href="../modules/busted-luamqttt.real_broker.html#RealBroker.unavailable_reason">RealBroker.unavailable_reason</a> in each test.</p>
+
+<p> Call this (and <code>:stop()</code>) from <code>before_each</code>/<code>after_each</code>, not directly
+ inside a test body wrapped by <code>busted-copas</code>'s <code>bc.timeout</code> -- the real
+ engine call this makes blocks (it shells out, it does not yield), and
+ doing that directly inside a <code>bc.timeout</code>-wrapped function has been
+ observed to corrupt copas's scheduler state on an otherwise passing
+ test (a <code>&quot;duplicate payload&quot;</code> error from <code>binaryheap.lua</code>, raised after
+ the test itself already reported success). Every use of this function
+ in this repo's own specs follows that rule.
+
+
+    <h3>Parameters:</h3>
+    <ul>
+        <li><span class="parameter">opts</span>
+            <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.6">table</a></span>
+         passed through to <a href="../modules/busted-luamqttt.real_broker.html#RealBroker.new">RealBroker.new</a>
+         (<em>optional</em>)
+        </li>
+    </ul>
+
+    <h3>Returns:</h3>
+    <ol>
+        <li>
+           <span class="types"><span class="type">RealBroker</span></span>
+        the started broker</li>
+        <li>
+           <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.6">table</a></span>
+        <code>{ uri = &quot;host:port&quot; }</code>, see <a href="../modules/busted-luamqttt.real_broker.html#RealBroker:start">RealBroker:start</a></li>
+    </ol>
+     <h3>Or</h3>
+    <ol>
+        <li>
+           <span class="types"><span class="type">nil</span></span>
+
+
+</li>
+        <li>
+           <span class="types"><span class="type">nil</span></span>
+
+
+</li>
+        <li>
+           <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.4">string</a></span>
+        error message, if either step failed</li>
+    </ol>
+
+
+
+    <h3>Usage:</h3>
+    <ul>
+        <pre class="example"><span class="keyword">local</span> broker, info, start_err = RealBroker.<span class="function-name">start_if_available</span>()</pre>
+    </ul>
+
+</dd>
+    <dt>
+    <a name = "RealBroker.unavailable_reason"></a>
+    <strong>RealBroker.unavailable_reason (broker[, err])</strong>
+    </dt>
+    <dd>
+    Reason to mark the current test pending, or <code>nil</code> if <code>broker</code> is
+ available.
+ Centralizes the message, but still leaves calling <code>pending(...)</code> to the
+ caller: busted injects <code>pending</code> into each spec file's own environment,
+ not into required modules, so library code has no global <code>pending</code> to
+ call.
+
+
+    <h3>Parameters:</h3>
+    <ul>
+        <li><span class="parameter">broker</span>
+            <span class="types"><span class="type">RealBroker</span> or <span class="type">nil</span></span>
+         as returned by <a href="../modules/busted-luamqttt.real_broker.html#RealBroker.start_if_available">start_if_available</a>
+        </li>
+        <li><span class="parameter">err</span>
+            <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.4">string</a></span>
+         the error message <a href="../modules/busted-luamqttt.real_broker.html#RealBroker.start_if_available">start_if_available</a> returned
+ alongside a nil broker
+         (<em>optional</em>)
+        </li>
+    </ul>
+
+    <h3>Returns:</h3>
+    <ol>
+
+           <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.4">string</a> or <span class="type">nil</span></span>
+        a pending-reason message if <code>broker</code> is falsy, <code>nil</code>
+ if it's available
+    </ol>
+
+
+
+    <h3>Usage:</h3>
+    <ul>
+        <pre class="example"><span class="keyword">local</span> reason = RealBroker.<span class="function-name">unavailable_reason</span>(broker, start_err)
+<span class="keyword">if</span> reason <span class="keyword">then</span> <span class="function-name">pending</span>(reason) <span class="keyword">return</span> <span class="keyword">end</span></pre>
+    </ul>
 
 </dd>
     <dt>

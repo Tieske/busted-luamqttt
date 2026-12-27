@@ -116,6 +116,10 @@
  connection (e.g.</td>
 	</tr>
 	<tr>
+	<td class="name" nowrap><a href="#FakeBroker5:find_connection">FakeBroker5:find_connection (client_id)</a></td>
+	<td class="summary">Find the connection a given client id is currently connected with.</td>
+	</tr>
+	<tr>
 	<td class="name" nowrap><a href="#FakeBroker5:stop">FakeBroker5:stop ()</a></td>
 	<td class="summary">Stop the broker: forcibly disconnects every currently connected client.</td>
 	</tr>
@@ -217,6 +221,37 @@
            <span class="types"><span class="type">boolean</span></span>
         true if a matching, still-connected client was found and
  disconnected; false if none was
+    </ol>
+
+
+
+
+</dd>
+    <dt>
+    <a name = "FakeBroker5:find_connection"></a>
+    <strong>FakeBroker5:find_connection (client_id)</strong>
+    </dt>
+    <dd>
+    Find the connection a given client id is currently connected with.
+ For specs that need to inspect connection-level state (e.g.
+ <code>conn.subscriptions</code>) without reaching into <code>broker.connections</code>
+ directly, which stays free to change.
+
+
+    <h3>Parameters:</h3>
+    <ul>
+        <li><span class="parameter">client_id</span>
+            <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.4">string</a></span>
+         the <code>id</code> the client connected with
+        </li>
+    </ul>
+
+    <h3>Returns:</h3>
+    <ol>
+
+           <span class="types"><a class="type" href="https://www.lua.org/manual/5.4/manual.html#6.6">table</a> or <span class="type">nil</span></span>
+        the connection object, or <code>nil</code> if no client with
+ that id is currently connected
     </ol>
 
 

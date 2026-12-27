@@ -73,11 +73,18 @@
 
 <ul>
     <li><a href="../modules/busted-luamqttt.fake_broker4.html#">busted-luamqttt.fake_broker4</a>: an in-process fake MQTT v3.1.1 broker, so
-    multi-client pub/sub tests run instantly, with zero network.</li>
-    <li><a href="../modules/busted-luamqttt.fake_broker5.html#">busted-luamqttt.fake_broker5</a>: the same, for MQTT v5.0.</li>
+    multi-client pub/sub tests run instantly, with zero network.
+    <code>FakeBroker4:find_connection(client_id)</code> looks up a connected client's
+    connection object (e.g. to inspect its <code>subscriptions</code>), without
+    reaching into <code>broker.connections</code> directly.</li>
+    <li><a href="../modules/busted-luamqttt.fake_broker5.html#">busted-luamqttt.fake_broker5</a>: the same, for MQTT v5.0, including its
+    own <code>FakeBroker5:find_connection(client_id)</code>.</li>
     <li><a href="../modules/busted-luamqttt.real_broker.html#">busted-luamqttt.real_broker</a>: a one-line local broker (docker/podman),
     for the handful of tests that should still run against the real thing
-    (works with either protocol version, see <code>real_broker</code>'s own docs).</li>
+    (works with either protocol version, see <code>real_broker</code>'s own docs).
+    <code>RealBroker.start_if_available</code>/<code>RealBroker.unavailable_reason</code> let
+    specs skip gracefully when no container engine is available, instead
+    of hand-rolling that pcall/<code>pending(...)</code> dance themselves.</li>
     <li><code>busted-luamqttt.Recorder</code>: wraps a connected client to record every
     message it receives, so a spec can subscribe, wait for a specific
     message, and assert on history/counts without hand-rolling collectors.</li>
