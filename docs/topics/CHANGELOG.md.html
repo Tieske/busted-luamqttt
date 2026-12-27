@@ -109,6 +109,19 @@
 <p><a name="Version_history"></a></p>
 <h2>Version history</h2>
 
+<h3>Version 0.6.0, released 27-Dec-2026</h3>
+
+<ul>
+    <li><code>RealBroker.start_if_available(opts)</code>/<code>RealBroker.unavailable_reason(broker, err)</code>:
+    new; wraps the pcall-new/pcall-start dance and the <code>pending(...)</code>-on-
+    unavailable guard, so specs that should skip gracefully when no real
+    broker is available don't hand-roll that themselves.</li>
+    <li><code>FakeBroker4:find_connection(client_id)</code>/<code>FakeBroker5:find_connection(client_id)</code>:
+    new; looks up a connected client's connection object (e.g. to inspect
+    its <code>subscriptions</code>), without reaching into <code>broker.connections</code>
+    directly.</li>
+</ul>
+
 <h3>Version 0.5.0, released 27-Dec-2026</h3>
 
 <ul>

@@ -30,6 +30,17 @@ The scope of what is covered by the version number excludes:
 
 ## Version history
 
+### Version 0.6.0, released 27-Dec-2026
+
+- `RealBroker.start_if_available(opts)`/`RealBroker.unavailable_reason(broker, err)`:
+  new; wraps the pcall-new/pcall-start dance and the `pending(...)`-on-
+  unavailable guard, so specs that should skip gracefully when no real
+  broker is available don't hand-roll that themselves.
+- `FakeBroker4:find_connection(client_id)`/`FakeBroker5:find_connection(client_id)`:
+  new; looks up a connected client's connection object (e.g. to inspect
+  its `subscriptions`), without reaching into `broker.connections`
+  directly.
+
 ### Version 0.5.0, released 27-Dec-2026
 
 - `force_reconnect(client, reason)`: new; drops `client`'s connection and
