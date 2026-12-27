@@ -53,6 +53,7 @@
   <li><a href="../modules/busted-luamqttt.connect.html">busted-luamqttt.connect</a></li>
   <li><a href="../modules/busted-luamqttt.fake_broker4.html">busted-luamqttt.fake_broker4</a></li>
   <li><a href="../modules/busted-luamqttt.fake_broker5.html">busted-luamqttt.fake_broker5</a></li>
+  <li><a href="../modules/busted-luamqttt.force_reconnect.html">busted-luamqttt.force_reconnect</a></li>
   <li><a href="../modules/busted-luamqttt.real_broker.html">busted-luamqttt.real_broker</a></li>
   <li><a href="../modules/busted-luamqttt.recorder.html">busted-luamqttt.recorder</a></li>
 </ul>
@@ -60,6 +61,7 @@
 <ul class="nowrap">
   <li><a href="../examples/fake_broker4_pubsub_spec.lua.html">fake_broker4_pubsub_spec.lua</a></li>
   <li><a href="../examples/fake_broker5_pubsub_spec.lua.html">fake_broker5_pubsub_spec.lua</a></li>
+  <li><a href="../examples/force_reconnect_spec.lua.html">force_reconnect_spec.lua</a></li>
   <li><a href="../examples/real_broker_pubsub_spec.lua.html">real_broker_pubsub_spec.lua</a></li>
   <li><a href="../examples/recorder_pubsub_spec.lua.html">recorder_pubsub_spec.lua</a></li>
 </ul>
@@ -106,6 +108,14 @@
 
 <p><a name="Version_history"></a></p>
 <h2>Version history</h2>
+
+<h3>Version 0.5.0, released 27-Dec-2026</h3>
+
+<ul>
+    <li><code>force_reconnect(client, reason)</code>: new; drops <code>client</code>'s connection and
+    clears its reconnect backoff, so a spec can test reconnect behaviour
+    without waiting out luamqtt's real 30s default backoff delay.</li>
+</ul>
 
 <h3>Version 0.4.0, released 27-Dec-2026</h3>
 
