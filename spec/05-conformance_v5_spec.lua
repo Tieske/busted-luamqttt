@@ -1,14 +1,14 @@
-local mqtt = require "mqtt"
-local mqtt_loop = require "mqtt.loop"
 local bc = require "busted-copas"
 local FakeBroker5 = require "busted-luamqttt.fake_broker5"
 local RealBroker = require "busted-luamqttt.real_broker"
+local connect = require "busted-luamqttt.connect"
 
 
--- Each provider starts a broker and returns the `mqtt.client` options
--- needed to reach it with an MQTT v5.0 client. Unlike 03-conformance_spec.lua
--- (plain topic/payload scenarios, where parametrizing the v4 scenarios over
--- v5 would have added nothing new to check), these scenarios specifically
+-- Each provider starts a broker and returns the value `connect()` needs to
+-- reach it with an MQTT v5.0 client (a fake broker object, or a real
+-- broker's `uri` string). Unlike 03-conformance_spec.lua (plain
+-- topic/payload scenarios, where parametrizing the v4 scenarios over v5
+-- would have added nothing new to check), these scenarios specifically
 -- exercise v5-only wire features -- reason codes and properties
 -- round-tripping -- so they're a separate file, not an extension of 03's
 -- provider list.
@@ -18,12 +18,7 @@ local providers = {
     name = "fake broker v5",
     start = function()
       local broker = FakeBroker5.new()
-      return broker, function(id)
-        return {
-          id = id, uri = "fake-broker", version = 5, clean = true,
-          connector = broker:connector(),
-        }
-      end
+      return broker, broker
     end,
     stop = function(broker) broker:stop() end,
   },
@@ -41,9 +36,7 @@ local providers = {
       if not ok then
         return nil, nil, info -- `info` is the error message in this branch
       end
-      return broker, function(id)
-        return { id = id, uri = info.uri, version = 5, clean = true }
-      end
+      return broker, info.uri
     end,
     stop = function(broker) broker:stop() end,
   },
@@ -55,11 +48,11 @@ for _, provider in ipairs(providers) do
 
   describe("conformance v5: " .. provider.name, function()
 
-    local broker, client_opts, start_err
+    local broker, broker_or_uri, start_err
 
 
     before_each(function()
-      broker, client_opts, start_err = provider.start()
+      broker, broker_or_uri, start_err = provider.start()
     end)
 
 
@@ -74,14 +67,7 @@ for _, provider in ipairs(providers) do
     -- Creates a client against whichever broker this provider started, and
     -- waits for it to finish connecting before returning it.
     local function new_client(id)
-      local client = mqtt.client(client_opts(id))
-
-      local connected = false
-      client:on("connect", function() connected = true end)
-      mqtt_loop.add(client)
-      bc.wait(function() return connected end)
-
-      return client
+      return connect(broker_or_uri, id, { version = 5 })
     end
 
 

@@ -45,4 +45,11 @@ describe("busted-luamqttt", function()
     assert.is_function(mymod.Recorder.new)
   end)
 
+
+  it("exposes connect", function()
+    local mymod = require "busted-luamqttt"
+
+    assert.is_function(mymod.connect)
+  end)
+
 end)

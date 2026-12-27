@@ -1,8 +1,8 @@
 local mqtt = require "mqtt"
-local mqtt_loop = require "mqtt.loop"
 local bc = require "busted-copas"
 local FakeBroker4 = require "busted-luamqttt.fake_broker4"
 local Recorder = require "busted-luamqttt.recorder"
+local connect = require "busted-luamqttt.connect"
 
 
 describe("Recorder", function()
@@ -10,17 +10,8 @@ describe("Recorder", function()
   local broker
 
 
-  -- Creates a client and waits for it to finish connecting before returning
-  -- it, matching the pattern used throughout this test suite.
   local function new_client(id)
-    local client = mqtt.client{
-      id = id, uri = "fake-broker", clean = true, connector = broker:connector(),
-    }
-    local connected = false
-    client:on("connect", function() connected = true end)
-    mqtt_loop.add(client)
-    bc.wait(function() return connected end)
-    return client
+    return connect(broker, id)
   end
 
 

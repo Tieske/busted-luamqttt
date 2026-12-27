@@ -1,19 +1,19 @@
--- example test file, showing the `Recorder` helper against the MQTT v3.1.1
--- fake broker
+-- example test file, showing the `Recorder` and `connect` helpers against
+-- the MQTT v3.1.1 fake broker
 -- Run with: busted examples/recorder_pubsub_spec.lua
 --
 -- Compare this with `fake_broker4_pubsub_spec.lua`: the same scenario,
--- without `Recorder`, needs a hand-rolled `on("subscribe")` flag and
--- `on("message")` collector for every single topic a test cares about.
--- `Recorder` replaces that boilerplate, and -- because it keeps every
--- received message, not just the latest one -- makes ordered and counted
--- assertions easy too.
+-- without these helpers, needs a hand-rolled `mqtt.client{...}` + loop +
+-- connect-wait for every client, and a hand-rolled `on("subscribe")` flag
+-- and `on("message")` collector for every topic a test cares about.
+-- `connect` replaces the former, `Recorder` the latter -- and because
+-- `Recorder` keeps every received message, not just the latest one, it
+-- makes ordered and counted assertions easy too.
 
-local mqtt = require "mqtt"
-local mqtt_loop = require "mqtt.loop"
 local bc = require "busted-copas"
 local FakeBroker4 = require "busted-luamqttt.fake_broker4"
 local Recorder = require "busted-luamqttt.recorder"
+local connect = require "busted-luamqttt.connect"
 
 
 describe("a device publishing its state, observed through a Recorder", function()
@@ -36,34 +36,16 @@ describe("a device publishing its state, observed through a Recorder", function(
 
 
   it("is delivered to a subscriber on a matching topic", bc.timeout(2, function()
-    local device = mqtt.client{
-      id = "kitchen-sensor",
-      uri = "fake-broker", -- not a real address, the fake broker ignores it
-      clean = true,
-      connector = broker:connector(),
-    }
-    local dashboard = mqtt.client{
-      id = "dashboard",
-      uri = "fake-broker",
-      clean = true,
-      connector = broker:connector(),
-    }
+    -- `connect` creates the client, adds it to the loop, and waits for the
+    -- CONNACK -- subscribing (or publishing) before that fails silently.
+    local device = connect(broker, "kitchen-sensor")
+    local dashboard = connect(broker, "dashboard")
     -- Register cleanup right after acquiring each client, so it still runs
     -- if a later assertion in this test fails.
     finally(function()
       device:shutdown()
       dashboard:shutdown()
     end)
-
-    local device_connected, dashboard_connected = false, false
-    device:on("connect", function() device_connected = true end)
-    dashboard:on("connect", function() dashboard_connected = true end)
-    mqtt_loop.add(device)
-    mqtt_loop.add(dashboard)
-
-    -- Subscribing before the CONNACK has arrived fails silently, so wait for
-    -- the connection before doing anything else with a client.
-    bc.wait(function() return device_connected and dashboard_connected end)
 
     -- `Recorder` wraps the already-connected `dashboard` client. From here
     -- on, every message `dashboard` receives is kept, in arrival order --
@@ -86,23 +68,12 @@ describe("a device publishing its state, observed through a Recorder", function(
 
   it("keeps every message, in order, for assertions beyond 'the latest one'",
      bc.timeout(2, function()
-    local device = mqtt.client{
-      id = "kitchen-sensor", uri = "fake-broker", clean = true, connector = broker:connector(),
-    }
-    local dashboard = mqtt.client{
-      id = "dashboard", uri = "fake-broker", clean = true, connector = broker:connector(),
-    }
+    local device = connect(broker, "kitchen-sensor")
+    local dashboard = connect(broker, "dashboard")
     finally(function()
       device:shutdown()
       dashboard:shutdown()
     end)
-
-    local device_connected, dashboard_connected = false, false
-    device:on("connect", function() device_connected = true end)
-    dashboard:on("connect", function() dashboard_connected = true end)
-    mqtt_loop.add(device)
-    mqtt_loop.add(dashboard)
-    bc.wait(function() return device_connected and dashboard_connected end)
 
     local rec = Recorder.new(dashboard)
     rec:subscribe("devices/kitchen/state")
@@ -132,23 +103,12 @@ describe("a device publishing its state, observed through a Recorder", function(
 
   it("waits for the next message after a retained value, even with a nil payload",
      bc.timeout(2, function()
-    local device = mqtt.client{
-      id = "kitchen-sensor", uri = "fake-broker", clean = true, connector = broker:connector(),
-    }
-    local dashboard = mqtt.client{
-      id = "dashboard", uri = "fake-broker", clean = true, connector = broker:connector(),
-    }
+    local device = connect(broker, "kitchen-sensor")
+    local dashboard = connect(broker, "dashboard")
     finally(function()
       device:shutdown()
       dashboard:shutdown()
     end)
-
-    local device_connected, dashboard_connected = false, false
-    device:on("connect", function() device_connected = true end)
-    dashboard:on("connect", function() dashboard_connected = true end)
-    mqtt_loop.add(device)
-    mqtt_loop.add(dashboard)
-    bc.wait(function() return device_connected and dashboard_connected end)
 
     local rec = Recorder.new(dashboard)
     rec:subscribe("devices/kitchen/state")
