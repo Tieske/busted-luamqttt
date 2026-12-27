@@ -1,0 +1,137 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<head>
+    <title>busted-luamqttt docs</title>
+    <link rel="stylesheet" href="../ldoc.css" type="text/css" />
+</head>
+<body>
+
+<div id="container">
+
+<div id="product">
+	<div id="product_logo"></div>
+	<div id="product_name"><big><b></b></big></div>
+	<div id="product_description"></div>
+</div> <!-- id="product" -->
+
+
+<div id="main">
+
+
+<!-- Menu -->
+
+<div id="navigation">
+<br/>
+<h1>busted-luamqttt</h1>
+
+
+<ul>
+  <li><a href="../index.html">Index</a></li>
+</ul>
+
+
+
+<h2>Examples</h2>
+<ul class="nowrap">
+  <li><a href="../examples/fake_broker4_pubsub_spec.lua.html">fake_broker4_pubsub_spec.lua</a></li>
+  <li><a href="../examples/fake_broker5_pubsub_spec.lua.html">fake_broker5_pubsub_spec.lua</a></li>
+  <li><strong>force_reconnect_spec.lua</strong></li>
+  <li><a href="../examples/real_broker_pubsub_spec.lua.html">real_broker_pubsub_spec.lua</a></li>
+  <li><a href="../examples/recorder_pubsub_spec.lua.html">recorder_pubsub_spec.lua</a></li>
+</ul>
+<h2>Modules</h2>
+<ul class="nowrap">
+  <li><a href="../modules/busted-luamqttt.html">busted-luamqttt</a></li>
+  <li><a href="../modules/busted-luamqttt.connect.html">busted-luamqttt.connect</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker4.html">busted-luamqttt.fake_broker4</a></li>
+  <li><a href="../modules/busted-luamqttt.fake_broker5.html">busted-luamqttt.fake_broker5</a></li>
+  <li><a href="../modules/busted-luamqttt.force_reconnect.html">busted-luamqttt.force_reconnect</a></li>
+  <li><a href="../modules/busted-luamqttt.real_broker.html">busted-luamqttt.real_broker</a></li>
+  <li><a href="../modules/busted-luamqttt.recorder.html">busted-luamqttt.recorder</a></li>
+</ul>
+<h2>Topics</h2>
+<ul class="">
+  <li><a href="../topics/01-introduction.md.html">Introduction</a></li>
+  <li><a href="../topics/02-fake-vs-real-broker.md.html">Fake vs. real broker</a></li>
+  <li><a href="../topics/03-fake-broker-v4-vs-v5.md.html">Fake broker: v3.1.1 vs v5.0</a></li>
+  <li><a href="../topics/04-future-work.md.html">Future work</a></li>
+  <li><a href="../topics/CHANGELOG.md.html">CHANGELOG</a></li>
+  <li><a href="../topics/LICENSE.md.html">MIT License</a></li>
+</ul>
+
+</div>
+
+<div id="content">
+
+    <h2>force_reconnect_spec.lua</h2>
+<pre>
+<span class="comment">-- example test file, showing the <code>force_reconnect</code> helper against the
+</span><span class="comment">-- MQTT v3.1.1 fake broker
+</span><span class="comment">-- Run with: busted examples/force_reconnect_spec.lua
+</span><span class="comment">--
+</span><span class="comment">-- luamqtt's own reconnect backoff defaults to 30s -- far too slow to wait
+</span><span class="comment">-- out in a test. <code>force_reconnect</code> drops the connection and clears that
+</span><span class="comment">-- backoff, so the client retries on its very next <code>step()</code> instead.
+</span>
+<span class="keyword">local</span> bc = <span class="global">require</span> <span class="string">"busted-copas"</span>
+<span class="keyword">local</span> FakeBroker4 = <span class="global">require</span> <span class="string">"busted-luamqttt.fake_broker4"</span>
+<span class="keyword">local</span> Recorder = <span class="global">require</span> <span class="string">"busted-luamqttt.recorder"</span>
+<span class="keyword">local</span> connect = <span class="global">require</span> <span class="string">"busted-luamqttt.connect"</span>
+<span class="keyword">local</span> force_reconnect = <span class="global">require</span> <span class="string">"busted-luamqttt.force_reconnect"</span>
+
+
+<span class="function-name">describe</span>(<span class="string">"a client recovering from a dropped connection"</span>, <span class="keyword">function</span>()
+
+  <span class="keyword">local</span> broker
+
+
+  <span class="function-name">before_each</span>(<span class="keyword">function</span>()
+    broker = FakeBroker4.<span class="function-name">new</span>()
+  <span class="keyword">end</span>)
+
+
+  <span class="function-name">after_each</span>(<span class="keyword">function</span>()
+    broker:<span class="function-name">stop</span>()
+  <span class="keyword">end</span>)
+
+
+
+  <span class="function-name">it</span>(<span class="string">"reconnects and keeps receiving messages, without waiting out the real backoff"</span>,
+     bc.<span class="function-name">timeout</span>(<span class="number">2</span>, <span class="keyword">function</span>()
+    <span class="keyword">local</span> device = <span class="function-name">connect</span>(broker, <span class="string">"kitchen-sensor"</span>)
+    <span class="comment">-- <code>opts.reconnect</code> is required: without it, luamqtt won't attempt to
+</span>    <span class="comment">-- reconnect at all once it has connected once before.
+</span>    <span class="keyword">local</span> dashboard = <span class="function-name">connect</span>(broker, <span class="string">"dashboard"</span>, { reconnect = <span class="keyword">true</span> })
+
+    <span class="keyword">local</span> rec = Recorder.<span class="function-name">new</span>(dashboard)
+    rec:<span class="function-name">subscribe</span>(<span class="string">"devices/kitchen/state"</span>)
+
+    device:<span class="function-name">publish</span>{ topic = <span class="string">"devices/kitchen/state"</span>, payload = <span class="string">"on"</span> }
+    rec:<span class="function-name">wait_for</span>(<span class="string">"devices/kitchen/state"</span>, <span class="string">"on"</span>)
+
+    <span class="function-name">force_reconnect</span>(dashboard)
+    bc.<span class="function-name">wait</span>(<span class="keyword">function</span>() <span class="keyword">return</span> dashboard.connection ~= <span class="keyword">nil</span> <span class="keyword">end</span>)
+
+    <span class="comment">-- Subscriptions don't survive a reconnect against the fake broker (see
+</span>    <span class="comment">-- doc_topics/04-future-work.md) -- re-subscribe, same as a real client
+</span>    <span class="comment">-- would need to after a drop.
+</span>    rec:<span class="function-name">subscribe</span>(<span class="string">"devices/kitchen/state"</span>)
+
+    device:<span class="function-name">publish</span>{ topic = <span class="string">"devices/kitchen/state"</span>, payload = <span class="string">"off"</span> }
+    <span class="keyword">local</span> msg = rec:<span class="function-name">wait_for_next</span>(<span class="string">"devices/kitchen/state"</span>, <span class="number">1</span>)
+    <span class="global">assert</span>.<span class="function-name">equals</span>(<span class="string">"off"</span>, msg.payload)
+  <span class="keyword">end</span>))
+
+<span class="keyword">end</span>)</pre>
+
+
+</div> <!-- id="content" -->
+</div> <!-- id="main" -->
+<div id="about">
+<i>generated by <a href="http://github.com/lunarmodules/ldoc">LDoc 1.5.0</a></i>
+</div> <!-- id="about" -->
+</div> <!-- id="container" -->
+</body>
+</html>

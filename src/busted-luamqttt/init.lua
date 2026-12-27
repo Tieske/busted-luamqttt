@@ -35,7 +35,7 @@
 -- @license MIT, see `LICENSE.md`.
 
 local M = {}
-M._VERSION = "0.4.0"
+M._VERSION = "0.5.0"
 M._COPYRIGHT = "Copyright (c) 2026-2026 Thijs Schreijer"
 M._DESCRIPTION = "test tools for developing LuaMQTTT driven Lua applications"
 

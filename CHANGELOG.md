@@ -30,6 +30,12 @@ The scope of what is covered by the version number excludes:
 
 ## Version history
 
+### Version 0.5.0, released 27-Dec-2026
+
+- `force_reconnect(client, reason)`: new; drops `client`'s connection and
+  clears its reconnect backoff, so a spec can test reconnect behaviour
+  without waiting out luamqtt's real 30s default backoff delay.
+
 ### Version 0.4.0, released 27-Dec-2026
 
 - `connect(broker_or_uri, id, opts, timeout)`: new; creates an
