@@ -16,6 +16,9 @@
 -- * `busted-luamqttt.connect`: creates an `mqtt.client`, connects it to a
 --   fake or real broker, and waits for the `"connect"` event, so specs
 --   don't hand-roll that dance for each broker tier they exercise.
+-- * `busted-luamqttt.force_reconnect`: drops a client's connection and
+--   clears its reconnect backoff, so a spec can test reconnect behaviour
+--   without waiting out luamqtt's real-world reconnect delay.
 --
 -- See the [introduction](../topics/01-introduction.md.html) for more,
 -- [fake vs. real broker](../topics/02-fake-vs-real-broker.md.html) for how
@@ -41,5 +44,6 @@ M.fake_broker5 = require "busted-luamqttt.fake_broker5"
 M.real_broker = require "busted-luamqttt.real_broker"
 M.Recorder = require "busted-luamqttt.recorder"
 M.connect = require "busted-luamqttt.connect"
+M.force_reconnect = require "busted-luamqttt.force_reconnect"
 
 return M
