@@ -172,4 +172,67 @@ end
 
 
 
+--- Create and start a real broker, tolerating unavailability.
+-- `RealBroker.new` errors out if neither `docker` nor `podman` is on
+-- `PATH`, and `:start()` can fail for its own reasons (engine not
+-- running, image pull failure, ...) -- this wraps both in one call that
+-- returns an error instead of raising one, for specs that should skip
+-- gracefully rather than fail when no real broker is available. Pair
+-- with `RealBroker.unavailable_reason` in each test.
+--
+-- Call this (and `:stop()`) from `before_each`/`after_each`, not directly
+-- inside a test body wrapped by `busted-copas`'s `bc.timeout` -- the real
+-- engine call this makes blocks (it shells out, it does not yield), and
+-- doing that directly inside a `bc.timeout`-wrapped function has been
+-- observed to corrupt copas's scheduler state on an otherwise passing
+-- test (a `"duplicate payload"` error from `binaryheap.lua`, raised after
+-- the test itself already reported success). Every use of this function
+-- in this repo's own specs follows that rule.
+-- @tparam[opt] table opts passed through to `RealBroker.new`
+-- @treturn[1] RealBroker the started broker
+-- @treturn[1] table `{ uri = "host:port" }`, see `RealBroker:start`
+-- @treturn[2] nil
+-- @treturn[2] nil
+-- @treturn[2] string error message, if either step failed
+-- @usage
+--   local broker, info, start_err = RealBroker.start_if_available()
+function RealBroker.start_if_available(opts)
+  local new_ok, broker_or_err = pcall(RealBroker.new, opts)
+  if not new_ok then
+    return nil, nil, broker_or_err
+  end
+
+  local start_ok, info_or_err = pcall(broker_or_err.start, broker_or_err)
+  if not start_ok then
+    return nil, nil, info_or_err
+  end
+
+  return broker_or_err, info_or_err
+end
+
+
+
+--- Reason to mark the current test pending, or `nil` if `broker` is
+-- available.
+-- Centralizes the message, but still leaves calling `pending(...)` to the
+-- caller: busted injects `pending` into each spec file's own environment,
+-- not into required modules, so library code has no global `pending` to
+-- call.
+-- @tparam RealBroker|nil broker as returned by `start_if_available`
+-- @tparam[opt] string err the error message `start_if_available` returned
+-- alongside a nil broker
+-- @treturn string|nil a pending-reason message if `broker` is falsy, `nil`
+-- if it's available
+-- @usage
+--   local reason = RealBroker.unavailable_reason(broker, start_err)
+--   if reason then pending(reason) return end
+function RealBroker.unavailable_reason(broker, err)
+  if broker then
+    return nil
+  end
+  return "real broker unavailable: " .. tostring(err)
+end
+
+
+
 return RealBroker

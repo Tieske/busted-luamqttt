@@ -10,6 +10,9 @@
 -- * `busted-luamqttt.real_broker`: a one-line local broker (docker/podman),
 --   for the handful of tests that should still run against the real thing
 --   (works with either protocol version, see `real_broker`'s own docs).
+--   `RealBroker.start_if_available`/`RealBroker.unavailable_reason` let
+--   specs skip gracefully when no container engine is available, instead
+--   of hand-rolling that pcall/`pending(...)` dance themselves.
 -- * `busted-luamqttt.Recorder`: wraps a connected client to record every
 --   message it receives, so a spec can subscribe, wait for a specific
 --   message, and assert on history/counts without hand-rolling collectors.
