@@ -30,6 +30,15 @@ The scope of what is covered by the version number excludes:
 
 ## Version history
 
+### Version 0.4.0, released 27-Dec-2026
+
+- `connect(broker_or_uri, id, opts, timeout)`: new; creates an
+  `mqtt.client`, connects it to a fake broker (via its `:connector()`) or
+  a real broker (via its `uri` string), and waits for the `"connect"`
+  event, replacing the hand-rolled "create a client, wait for connect"
+  dance that was independently duplicated across this repo's own spec
+  suite.
+
 ### Version 0.3.0, released 26-Dec-2026
 
 - `Recorder:history(topic)`: now returns full records
