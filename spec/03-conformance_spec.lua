@@ -24,15 +24,9 @@ local providers = {
   {
     name = "real broker (docker/podman)",
     start = function()
-      -- RealBroker.new() itself errors out if neither docker nor podman is
-      -- on PATH, so it needs the same pcall as start() does.
-      local new_ok, broker = pcall(RealBroker.new)
-      if not new_ok then
-        return nil, nil, broker -- `broker` is the error message in this branch
-      end
-      local ok, info = pcall(broker.start, broker)
-      if not ok then
-        return nil, nil, info -- `info` is the error message in this branch
+      local broker, info, err = RealBroker.start_if_available()
+      if not broker then
+        return nil, nil, err
       end
       return broker, info.uri
     end,
@@ -70,8 +64,9 @@ for _, provider in ipairs(providers) do
 
 
     local function skip_if_unavailable()
-      if not broker then
-        pending("broker unavailable: " .. tostring(start_err))
+      local reason = RealBroker.unavailable_reason(broker, start_err)
+      if reason then
+        pending(reason)
         return true
       end
       return false

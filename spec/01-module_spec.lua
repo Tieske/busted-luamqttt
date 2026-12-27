@@ -35,6 +35,8 @@ describe("busted-luamqttt", function()
 
     assert.is.table(mymod.real_broker)
     assert.is_function(mymod.real_broker.new)
+    assert.is_function(mymod.real_broker.start_if_available)
+    assert.is_function(mymod.real_broker.unavailable_reason)
   end)
 
 
