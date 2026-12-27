@@ -6,7 +6,11 @@
 --
 -- * `busted-luamqttt.fake_broker4`: an in-process fake MQTT v3.1.1 broker, so
 --   multi-client pub/sub tests run instantly, with zero network.
--- * `busted-luamqttt.fake_broker5`: the same, for MQTT v5.0.
+--   `FakeBroker4:find_connection(client_id)` looks up a connected client's
+--   connection object (e.g. to inspect its `subscriptions`), without
+--   reaching into `broker.connections` directly.
+-- * `busted-luamqttt.fake_broker5`: the same, for MQTT v5.0, including its
+--   own `FakeBroker5:find_connection(client_id)`.
 -- * `busted-luamqttt.real_broker`: a one-line local broker (docker/podman),
 --   for the handful of tests that should still run against the real thing
 --   (works with either protocol version, see `real_broker`'s own docs).
