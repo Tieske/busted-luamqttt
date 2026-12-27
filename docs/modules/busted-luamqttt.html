@@ -36,6 +36,7 @@
 <h2>Modules</h2>
 <ul class="nowrap">
   <li><strong>busted-luamqttt</strong></li>
+  <li><a href="../modules/busted-luamqttt.connect.html">busted-luamqttt.connect</a></li>
   <li><a href="../modules/busted-luamqttt.fake_broker4.html">busted-luamqttt.fake_broker4</a></li>
   <li><a href="../modules/busted-luamqttt.fake_broker5.html">busted-luamqttt.fake_broker5</a></li>
   <li><a href="../modules/busted-luamqttt.real_broker.html">busted-luamqttt.real_broker</a></li>
@@ -78,6 +79,9 @@
     <li><code>busted-luamqttt.Recorder</code>: wraps a connected client to record every
     message it receives, so a spec can subscribe, wait for a specific
     message, and assert on history/counts without hand-rolling collectors.</li>
+    <li><a href="../modules/busted-luamqttt.connect.html#">busted-luamqttt.connect</a>: creates an <code>mqtt.client</code>, connects it to a
+    fake or real broker, and waits for the <code>&quot;connect&quot;</code> event, so specs
+    don't hand-roll that dance for each broker tier they exercise.</li>
 </ul>
 
 <p> See the <a href="../topics/01-introduction.md.html">introduction</a> for more,

@@ -50,6 +50,7 @@
 <h2>Modules</h2>
 <ul class="nowrap">
   <li><a href="../modules/busted-luamqttt.html">busted-luamqttt</a></li>
+  <li><a href="../modules/busted-luamqttt.connect.html">busted-luamqttt.connect</a></li>
   <li><a href="../modules/busted-luamqttt.fake_broker4.html">busted-luamqttt.fake_broker4</a></li>
   <li><a href="../modules/busted-luamqttt.fake_broker5.html">busted-luamqttt.fake_broker5</a></li>
   <li><a href="../modules/busted-luamqttt.real_broker.html">busted-luamqttt.real_broker</a></li>
@@ -105,6 +106,17 @@
 
 <p><a name="Version_history"></a></p>
 <h2>Version history</h2>
+
+<h3>Version 0.4.0, released 27-Dec-2026</h3>
+
+<ul>
+    <li><code>connect(broker_or_uri, id, opts, timeout)</code>: new; creates an
+    <code>mqtt.client</code>, connects it to a fake broker (via its <code>:connector()</code>) or
+    a real broker (via its <code>uri</code> string), and waits for the <code>&quot;connect&quot;</code>
+    event, replacing the hand-rolled "create a client, wait for connect"
+    dance that was independently duplicated across this repo's own spec
+    suite.</li>
+</ul>
 
 <h3>Version 0.3.0, released 26-Dec-2026</h3>
 
